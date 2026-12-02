@@ -1,22 +1,33 @@
-# Stadion ITS: tribun Blender dan lapangan
+# Stadion ITS: tribun Blender dan aset aktif
 
-Halaman `stadium.html` memuat `models/tribun-blender.glb` dari ZIP pengguna dan menambahkan lapangan sepak bola melalui `src/assets/field.js`.
+Preview direktori ini: http://127.0.0.1:8001/index.html dan http://127.0.0.1:8001/stadium.html.
 
-Lapangan berukuran 105 x 68 meter, dengan 14 strip rumput, garis batas dan tengah, lingkaran tengah, kotak penalti, kotak gawang, titik penalti, serta busur penalti dan sudut. Model tribun diletakkan di sisi panjang dengan jarak 10 meter dari garis samping; skala model Blender dipertahankan.
+```powershell
+python -m http.server 8001 --bind 127.0.0.1
+```
 
-Galeri memiliki delapan pilihan: tujuh aset versi kode sebelumnya dan lapangan baru. Tribun Blender ditampilkan melalui tombol scene utama; kartu tribun versi kode tetap diberi label tersendiri.
+Port 8000 dapat masih menyajikan salinan proyek lama. Jalankan server dari folder proyek ini.
 
-Jalankan `npm start`, lalu buka http://localhost:8000/index.html atau http://localhost:8000/stadium.html. Geser mouse untuk memutar kamera dan scroll untuk zoom.
+## Aset yang ditampilkan
 
-Jika port 8000 masih menyajikan folder backup lama, jalankan `python -m http.server 8001 --bind 127.0.0.1` dari direktori ini dan buka http://127.0.0.1:8001/stadium.html. Preview sesi pengerjaan memakai port 8001.
+Hanya delapan jenis aset yang benar-benar dipasang di scene: tribun Blender, lapangan, lintasan, gawang, dugout, bola, pepohonan, dan tanah sekitar. Gawang dan dugout masing-masing dipasang dua kali, sehingga scene memiliki 10 grup aset.
 
-Pemeriksaan:
+`src/registry.js` menjadi satu sumber daftar untuk galeri, viewer, serta posisi dan jumlah instance di scene. `src/assets/stadium.js` menyusun scene langsung dari daftar tersebut. Komponen tribun versi kode sebelumnya tidak lagi dipakai atau ditampilkan.
+
+## Sumber
+
+- `models/tribun-blender.glb`: salinan asli model dari `tribun-stadion-its-threejs.zip`, tanpa mengganti geometri atau tekstur Blender.
+- Kode lintasan, gawang, dugout, bola, pepohonan, dan tanah dipulihkan dari `stadion-its-threejs.zip` di Downloads. Hanya utilitas dan tekstur yang diperlukan ikut dipulihkan.
+- `src/assets/field.js`: lapangan 105 x 68 meter dari kode Three.js.
+
+Bagian depan tribun ditempatkan di Z=-49, dengan jarak 6 meter dari tepi luar lintasan Z=-43. Kedua dugout berada di antara tepi luar lintasan dan tribun, menghadap lapangan. Posisi dan ukuran lingkungan merupakan pendekatan visual, bukan hasil survei lokasi.
+
+## Pemeriksaan dan ekspor
 
 ```powershell
 node tools/check-field.mjs
 node tools/check-progress.mjs
+python tools/export_assets.py
 ```
 
-File utama: `src/stadium-main.js` mengatur pemuatan GLB, posisi, pencahayaan dan kamera; `src/assets/field.js` membangun lapangan; `src/registry.js` mengatur galeri dan viewer. `models/lapangan.glb` dan `thumbs/lapangan.jpg` adalah hasil ekspor lapangan.
-
-Model Blender berasal dari `tribun-stadion-its-threejs.zip`, entri `tribun-stadion-its-threejs/model.glb`. Model disalin tanpa mengubah data geometri atau tekstur; transformasi penempatan diterapkan saat scene dimuat.
+Ekspor membutuhkan Python Playwright dan Chrome. Thumbnail setiap aset diambil dari viewer aktual. GLB tribun Blender asli dipertahankan; aset kode lainnya diekspor ulang. Viewer mendukung model Blender yang dimuat secara asinkron, pergantian aset, wireframe, putar otomatis, grid, serta unduh GLB.

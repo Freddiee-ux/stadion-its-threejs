@@ -30,8 +30,12 @@ try:
             pg.wait_for_function('window.__ready === true', timeout=180000)
             pg.wait_for_timeout(200)
             pg.screenshot(path=f'{ROOT}/thumbs/{aid}.jpg')
-            glb = base64.b64decode(pg.evaluate('window.exportGLBBase64()'))
-            open(f'{ROOT}/models/{aid}.glb', 'wb').write(glb)
+            if aid == 'tribun-blender':
+                # Simpan GLB Blender asli; thumbnail dibuat dari viewer yang memakai model ini.
+                glb = open(f'{ROOT}/models/{aid}.glb', 'rb').read()
+            else:
+                glb = base64.b64decode(pg.evaluate('window.exportGLBBase64()'))
+                open(f'{ROOT}/models/{aid}.glb', 'wb').write(glb)
             report[aid] = {'glb_kb': round(len(glb) / 1024, 1), 'info': pg.inner_text('#info').replace('\n', ' | ')}
             print(aid, report[aid]['glb_kb'], 'KB', errs[-1] if errs else '')
         # verifikasi: muat ulang setiap .glb dengan GLTFLoader

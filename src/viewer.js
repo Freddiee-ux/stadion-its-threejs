@@ -4,8 +4,8 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
 import GUI from 'three/addons/libs/lil-gui.module.min.js';
-import { ASSETS } from './registry.js?v=field-20261202';
-import { countTriangles } from './lib/common.js?v=field-20261202';
+import { ASSETS } from './registry.js?v=trackside-20261202';
+import { countTriangles } from './lib/common.js?v=overall-20261202';
 
 const params = new URLSearchParams(location.search);
 const CAPTURE = params.has('capture');
@@ -37,7 +37,7 @@ floor.rotation.x = -Math.PI / 2; floor.position.y = -0.01; floor.receiveShadow =
 const grid = new THREE.GridHelper(1, 20, 0x7f8ea8, 0x4a5568);
 scene.add(floor, grid);
 
-let pivot = null, current = null;
+let pivot = null, current = null, loadRequest = 0, readyRequest = 0;
 const info = document.getElementById('info');
 const state = { aset: params.get('asset') || ASSETS[0].id, wireframe: false, autoRotate: !CAPTURE, grid: true };
 
@@ -45,12 +45,22 @@ function disposeTree(obj) {
   obj.traverse((o) => { o.geometry?.dispose?.(); });
 }
 
-function loadAsset(id) {
+async function loadAsset(id) {
+  const request = ++loadRequest;
+  window.__ready = false;
   const def = ASSETS.find((a) => a.id === id) || ASSETS[0];
+  info.textContent = 'Memuat ' + def.label + '...';
+  let obj;
+  try {
+    obj = await def.create();
+  } catch (error) {
+    if (request === loadRequest) info.textContent = 'Gagal memuat ' + def.label + '. Muat ulang atau pilih aset lain.';
+    console.error(error);
+    return;
+  }
+  if (request !== loadRequest) { disposeTree(obj); return; }
   current = def;
   if (pivot) { scene.remove(pivot); disposeTree(pivot); }
-
-  const obj = def.create();
   pivot = new THREE.Group();
   pivot.name = def.id;
   pivot.add(obj);
@@ -74,16 +84,19 @@ function loadAsset(id) {
   const dir = new THREE.Vector3(0.75, 0.5, 1).normalize();
   controls.target.set(0, size.y * 0.42, 0);
   camera.position.copy(controls.target).addScaledVector(dir, dist);
-  camera.near = r / 500; camera.far = r * 50; camera.updateProjectionMatrix();
+  camera.near = r / 100; camera.far = r * 30; camera.updateProjectionMatrix();
   controls.update();
 
   sun.position.set(-r * 0.8, r * 1.4, r * 1.0);
   Object.assign(sun.shadow.camera, { left: -r, right: r, top: r, bottom: -r, near: r * 0.1, far: r * 5 });
   sun.shadow.camera.updateProjectionMatrix();
   floor.scale.setScalar(Math.max(size.x, size.z) * 0.62 + 0.5);
+  floor.position.y = -Math.max(0.05, r * 0.002);
   grid.scale.setScalar(Math.max(size.x, size.z) * 1.1 + 1);
 
   applyWireframe();
+  readyRequest = request;
+  frames = 0;
 
   let meshes = 0; const mats = new Set();
   pivot.traverse((o) => { if (o.isMesh || o.isLine) { meshes++; [].concat(o.material).forEach((m) => mats.add(m)); } });
@@ -144,5 +157,5 @@ renderer.setAnimationLoop(() => {
   if (state.autoRotate && pivot) pivot.rotation.y += 0.004;
   controls.update();
   renderer.render(scene, camera);
-  if (++frames === 3) window.__ready = true;
+  if (pivot && readyRequest === loadRequest && ++frames === 3) window.__ready = true;
 });

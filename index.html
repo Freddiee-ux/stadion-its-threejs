@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<title>Stadion ITS - Tribun Blender dan Lapangan</title>
+<title>Aset Aktif Stadion ITS</title>
 <style>
   body{margin:0;background:#141b28;color:#e6edf7;font-family:system-ui,sans-serif}
   header{padding:28px 32px 10px}
@@ -27,21 +27,21 @@
 </head>
 <body>
 <header>
-  <h1>Tribun Blender dan Lapangan Stadion ITS</h1>
-  <p>Scene utama memakai tribun hasil Blender dan lapangan sepak bola dari kode Three.js. Galeri di bawah berisi lapangan baru serta komponen versi kode sebelumnya.</p>
-  <a class="main" href="./stadium.html">▶ Lihat tribun Blender dan lapangan</a>
+  <h1>Aset Stadion ITS</h1>
+  <p>Hanya aset yang dipakai pada stadion keseluruhan: tribun Blender, lapangan, lintasan, gawang, dugout, bola, dan lingkungan.</p>
+  <a class="main" href="./stadium.html">▶ Lihat stadion keseluruhan</a>
 </header>
 <div id="list"></div>
 <footer>Grafika Komputer (EF234504) · Three.js r170</footer>
 <script type="module">
-  import { ASSETS } from './src/registry.js?v=field-20261202';
+  import { ASSETS } from './src/registry.js?v=trackside-20261202';
   const list = document.getElementById('list');
   for (const g of [...new Set(ASSETS.map(a => a.group))]) {
     list.insertAdjacentHTML('beforeend', `<h2>${g.toUpperCase()}</h2><div class="grid">${
       ASSETS.filter(a => a.group === g).map(a => `
         <a class="card" href="./viewer.html?asset=${a.id}">
-          <img src="./thumbs/${a.id}.jpg?v=field-20261202" alt="">
-          <div>${a.label}<small>src/assets/${a.file} · <span class="dl" onclick="event.preventDefault();location.href='./models/${a.id}.glb?v=field-20261202'">⬇ .glb</span></small></div>
+          <img src="./thumbs/${a.id}.jpg?v=overall-20261202" alt="">
+          <div>${a.label}<small>src/assets/${a.file} · <span class="dl" onclick="event.preventDefault();location.href='./models/${a.id}.glb?v=overall-20261202'">⬇ .glb</span></small></div>
         </a>`).join('')}</div>`);
   }
 </script>
