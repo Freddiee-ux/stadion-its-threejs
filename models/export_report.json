@@ -1,0 +1,42 @@
+{
+ "atap": {
+  "glb_kb": 306.2,
+  "info": "Atap tribun | Kategori Struktur awal \u00a0\u00b7\u00a0 File src/assets/roof.js | Ukuran 60,5 \u00d7 3,71 \u00d7 17,36 m | Mesh 125 \u00a0\u00b7\u00a0 Material 2 \u00a0\u00b7\u00a0 Segitiga 2.900",
+  "reload": "OK, 125 mesh"
+ },
+ "struktur": {
+  "glb_kb": 108.2,
+  "info": "Pilar dan balok | Kategori Struktur awal \u00a0\u00b7\u00a0 File src/assets/structureFrame.js | Ukuran 60,8 \u00d7 10,7 \u00d7 9,8 m | Mesh 48 \u00a0\u00b7\u00a0 Material 2 \u00a0\u00b7\u00a0 Segitiga 1.008",
+  "reload": "OK, 48 mesh"
+ },
+ "tempat-duduk": {
+  "glb_kb": 22.8,
+  "info": "Dudukan tribun | Kategori Struktur awal \u00a0\u00b7\u00a0 File src/assets/seating.js | Ukuran 62 \u00d7 7 \u00d7 10,15 m | Mesh 13 \u00a0\u00b7\u00a0 Material 3 \u00a0\u00b7\u00a0 Segitiga 156",
+  "reload": "OK, 13 mesh"
+ },
+ "lantai-dasar": {
+  "glb_kb": 2.2,
+  "info": "Alas tribun polos | Kategori Struktur awal \u00a0\u00b7\u00a0 File src/assets/groundFloor.js | Ukuran 62 \u00d7 4,2 \u00d7 10 m | Mesh 1 \u00a0\u00b7\u00a0 Material 1 \u00a0\u00b7\u00a0 Segitiga 12",
+  "reload": "OK, 1 mesh"
+ },
+ "tangga": {
+  "glb_kb": 46.7,
+  "info": "Tangga akses dan bordes | Kategori Progress lanjutan \u00a0\u00b7\u00a0 File src/assets/stairs.js | Ukuran 10 \u00d7 5,24 \u00d7 10,98 m | Mesh 25 \u00a0\u00b7\u00a0 Material 2 \u00a0\u00b7\u00a0 Segitiga 348",
+  "reload": "OK, 25 mesh"
+ },
+ "railing": {
+  "glb_kb": 65.1,
+  "info": "Railing depan tribun | Kategori Progress lanjutan \u00a0\u00b7\u00a0 File src/assets/railing.js | Ukuran 24,09 \u00d7 1,2 \u00d7 0,12 m | Mesh 27 \u00a0\u00b7\u00a0 Material 1 \u00a0\u00b7\u00a0 Segitiga 648",
+  "reload": "OK, 27 mesh"
+ },
+ "tribun": {
+  "glb_kb": 616.2,
+  "info": "Tribun awal (versi kode) | Kategori Versi kode sebelumnya \u00a0\u00b7\u00a0 File src/assets/grandstand.js | Ukuran 62 \u00d7 18,2 \u00d7 23,95 m | Mesh 266 \u00a0\u00b7\u00a0 Material 8 \u00a0\u00b7\u00a0 Segitiga 5.720",
+  "reload": "OK, 266 mesh"
+ },
+ "lapangan": {
+  "glb_kb": 116.3,
+  "info": "Lapangan sepak bola 105 x 68 m | Kategori Progress lapangan \u00a0\u00b7\u00a0 File src/assets/field.js | Ukuran 115 \u00d7 0,18 \u00d7 78 m | Mesh 46 \u00a0\u00b7\u00a0 Material 4 \u00a0\u00b7\u00a0 Segitiga 1.708",
+  "reload": "OK, 46 mesh"
+ }
+}

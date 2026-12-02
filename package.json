@@ -1,0 +1,13 @@
+{
+  "name": "stadion-its-threejs",
+  "version": "1.0.0",
+  "description": "Aset Three.js terpisah untuk model Stadion ITS (Grafika Komputer EF234504)",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "npx http-server -p 8000 -c-1 ."
+  },
+  "dependencies": {
+    "three": "^0.170.0"
+  }
+}
