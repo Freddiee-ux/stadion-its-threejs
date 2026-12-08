@@ -23,6 +23,20 @@ export function createGoal({ width = 7.32, height = 2.44, depth = 1.8 } = {}) {
     const t = j / 6;
     pts.push(V(depth * t, height * (1 - t), -z), V(depth * t, height * (1 - t), z));
   }
+  // jaring samping kiri & kanan (segitiga antara tiang depan dan penyangga belakang)
+  for (const sideZ of [-z, z]) {
+    pts.push(V(0, 0, sideZ), V(depth, 0, sideZ));
+    for (let j = 1; j < 6; j++) {
+      const t = j / 6;
+      const y = height * (1 - t);
+      pts.push(V(0, y, sideZ), V(depth * t, y, sideZ));
+    }
+    for (let k = 1; k < 6; k++) {
+      const u = k / 6;
+      const x = depth * u;
+      pts.push(V(x, 0, sideZ), V(x, height * (1 - u), sideZ));
+    }
+  }
   const net = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts),
     new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.5 }));
   net.name = 'jaring';
