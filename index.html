@@ -2,21 +2,673 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<title>Aset Aktif Stadion ITS</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aset Stadion ITS — 3D Scene Repository</title>
+<meta name="description" content="Hanya aset yang dipakai pada stadion keseluruhan: tribun Blender, lapangan, lintasan, gawang, dugout, bola, dan lingkungan.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
-  body{margin:0;background:#141b28;color:#e6edf7;font-family:system-ui,sans-serif}
-  header{padding:28px 32px 10px}
-  h1{margin:0 0 4px;font-size:26px} p{color:#9fb0c8;margin:4px 0}
-  .main{display:inline-block;margin-top:12px;background:#e08a1e;color:#141b28;padding:9px 14px;border-radius:7px;font-weight:600;text-decoration:none}
-  h2{font-size:15px;color:#ffcf8f;margin:22px 32px 8px;letter-spacing:.5px}
-  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;padding:0 32px}
-  a.card{background:#1f2a3c;border-radius:10px;overflow:hidden;text-decoration:none;color:inherit;border:1px solid #2c3a52}
-  a.card:hover{border-color:#e08a1e}
-  .card img{width:100%;aspect-ratio:16/10;object-fit:cover;display:block;background:#2a3345}
-  .card div{padding:8px 11px 10px;font-size:14px}
-  .card small{display:block;color:#8ea3c0;font-size:12px;margin-top:2px}
-  .card .dl{color:#9fd0ff}
-  footer{padding:26px 32px;color:#6f8099;font-size:12px}
+  :root {
+    --bg: #0E0F10;
+    --surface: #151718;
+    --surface-hover: #1B1E20;
+    --border: #26292C;
+    --border-strong: #35393E;
+    --text: #F3F4F6;
+    --muted: #8A8F98;
+    --accent: #C8F169;
+    --accent-ink: #0E0F10;
+    --terracotta: #E2723B;
+    --radius-sm: 4px;
+    --radius-md: 6px;
+    --font-display: 'Space Grotesk', system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+    --font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
+    --wrap-max: 1360px;
+    --wrap-pad: clamp(20px, 4vw, 48px);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 14px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--bg);
+    background-image:
+      linear-gradient(to right, rgba(255, 255, 255, 0.024) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255, 255, 255, 0.024) 1px, transparent 1px);
+    background-size: 48px 48px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .wrap {
+    width: 100%;
+    max-width: var(--wrap-max);
+    margin: 0 auto;
+    padding-left: var(--wrap-pad);
+    padding-right: var(--wrap-pad);
+  }
+
+  .skip-link {
+    position: absolute;
+    left: -9999px;
+    top: 8px;
+    z-index: 100;
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 10px 16px;
+    border-radius: var(--radius-sm);
+    text-decoration: none;
+  }
+  .skip-link:focus { left: 16px; }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  /* ── Top Header / Hero Strip ─────────────────────────────────────────── */
+  .hero-strip {
+    border-bottom: 1px solid var(--border);
+    background: rgba(14, 15, 16, 0.92);
+    backdrop-filter: blur(8px);
+    padding: 28px 0;
+  }
+
+  .hero-inner {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+
+  .hero-left {
+    max-width: 680px;
+  }
+
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+
+  .eyebrow-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 1px;
+    background: var(--accent);
+    display: inline-block;
+  }
+
+  h1 {
+    margin: 0 0 8px;
+    font-family: var(--font-display);
+    font-size: clamp(28px, 3.6vw, 40px);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 1.08;
+    color: var(--text);
+  }
+
+  .hero-sub {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--muted);
+  }
+
+  .hero-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+  }
+
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 20px;
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-family: var(--font-display);
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    text-decoration: none;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--accent);
+    transition: transform 140ms ease, background-color 140ms ease;
+    white-space: nowrap;
+  }
+
+  .btn-primary:hover {
+    background: #d5f684;
+    transform: translateY(-1px);
+  }
+
+  .btn-primary:active {
+    transform: translateY(0);
+  }
+
+  /* ── Filter Bar ──────────────────────────────────────────────────────── */
+  .toolbar {
+    border-bottom: 1px solid var(--border);
+    background: var(--bg);
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+
+  .toolbar-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding-top: 12px;
+    padding-bottom: 12px;
+    flex-wrap: wrap;
+  }
+
+  .filter-tabs {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    max-width: 100%;
+  }
+  .filter-tabs::-webkit-scrollbar { display: none; }
+
+  .tab-btn {
+    appearance: none;
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-variant-numeric: tabular-nums;
+    min-height: 36px;
+    padding: 0 12px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: color 140ms ease, background-color 140ms ease, border-color 140ms ease;
+  }
+
+  .tab-btn:hover {
+    color: var(--text);
+    background: var(--surface);
+    border-color: var(--border);
+  }
+
+  .tab-btn[aria-selected="true"] {
+    background: var(--accent);
+    color: var(--accent-ink);
+    border-color: var(--accent);
+    font-weight: 600;
+  }
+
+  .toolbar-meta {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ── Main Catalog Grid ───────────────────────────────────────────────── */
+  main {
+    flex: 1;
+    padding: 32px 0 64px;
+  }
+
+  .section-block + .section-block {
+    margin-top: 40px;
+  }
+
+  .section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 12px;
+    margin-bottom: 18px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .section-title-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .section-tag {
+    width: 8px;
+    height: 8px;
+    border-radius: 1px;
+    background: var(--terracotta);
+    flex-shrink: 0;
+  }
+
+  .section-head h2 {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text);
+  }
+
+  .section-count {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    gap: 16px;
+  }
+
+  /* ── Asset Card ──────────────────────────────────────────────────────── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    cursor: pointer;
+    transition: border-color 160ms ease, background-color 160ms ease, transform 160ms ease;
+    position: relative;
+  }
+
+  .card:hover {
+    background: var(--surface-hover);
+    border-color: var(--accent);
+    transform: translateY(-2px);
+  }
+
+  .card-viewport {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    background: #0A0B0C;
+    overflow: hidden;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .card-viewport img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), filter 200ms ease;
+    filter: contrast(1.04) saturate(0.95);
+  }
+
+  .card:hover .card-viewport img {
+    transform: scale(1.03);
+    filter: contrast(1.06) saturate(1.02);
+  }
+
+  .card-vignette {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(ellipse at center, transparent 48%, rgba(10, 11, 12, 0.68) 100%),
+      linear-gradient(to top, rgba(14, 15, 16, 0.55) 0%, transparent 32%);
+  }
+
+  .format-badge {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 2;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text);
+    background: rgba(14, 15, 16, 0.88);
+    border: 1px solid var(--border-strong);
+    padding: 3px 7px;
+    border-radius: var(--radius-sm);
+    backdrop-filter: blur(4px);
+  }
+
+  .cat-badge {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    z-index: 2;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--terracotta);
+    background: rgba(14, 15, 16, 0.9);
+    border: 1px solid rgba(226, 114, 59, 0.35);
+    padding: 3px 7px;
+    border-radius: var(--radius-sm);
+    backdrop-filter: blur(4px);
+  }
+
+  .card-footer {
+    padding: 14px 16px 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 1;
+    justify-content: space-between;
+  }
+
+  .card-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.3;
+    color: var(--text);
+  }
+
+  .card-meta-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 2px;
+    position: relative;
+  }
+
+  .card-spec {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    width: 100%;
+  }
+
+  .inspect-prompt {
+    position: absolute;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%) translateX(4px);
+    background: var(--surface-hover);
+    padding-left: 12px;
+    box-shadow: -12px 0 12px var(--surface-hover);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--accent);
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity 150ms ease, transform 150ms ease;
+    text-decoration: none;
+  }
+
+  .card:hover .inspect-prompt,
+  .card:focus-within .inspect-prompt {
+    opacity: 1;
+    transform: translateY(-50%) translateX(0);
+  }
+
+  /* ── Detail Inspector Drawer ─────────────────────────────────────────── */
+  .drawer-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.65);
+    z-index: 50;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 180ms ease;
+  }
+
+  .drawer-backdrop.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .drawer {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: min(440px, 100vw);
+    background: var(--surface);
+    border-left: 1px solid var(--border);
+    z-index: 60;
+    transform: translateX(100%);
+    transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+  }
+
+  .drawer.open {
+    transform: translateX(0);
+  }
+
+  .drawer-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .drawer-eyebrow {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .drawer-close {
+    appearance: none;
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: border-color 140ms ease, background-color 140ms ease;
+  }
+
+  .drawer-close:hover {
+    border-color: var(--accent);
+    background: var(--surface-hover);
+  }
+
+  .drawer-preview {
+    position: relative;
+    aspect-ratio: 16 / 10;
+    background: #0A0B0C;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .drawer-preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .drawer-body {
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    flex: 1;
+  }
+
+  .drawer-title {
+    margin: 0 0 4px;
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  .drawer-desc {
+    margin: 0;
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  .spec-table {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--bg);
+    overflow: hidden;
+  }
+
+  .spec-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+  }
+
+  .spec-row:last-child { border-bottom: none; }
+
+  .spec-key {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+  }
+
+  .spec-val {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    word-break: break-all;
+  }
+
+  .drawer-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: auto;
+    padding-top: 8px;
+  }
+
+  .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 16px;
+    background: transparent;
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 500;
+    text-decoration: none;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    transition: border-color 140ms ease, background-color 140ms ease;
+  }
+
+  .btn-secondary:hover {
+    border-color: var(--text);
+    background: var(--surface-hover);
+  }
+
+  /* ── Footer ──────────────────────────────────────────────────────────── */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 20px 0;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.04em;
+  }
+
+  .footer-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  @media (max-width: 640px) {
+    .hero-strip { padding: 20px 0; }
+    .hero-actions { width: 100%; }
+    .btn-primary { width: 100%; }
+    .grid { grid-template-columns: 1fr; }
+    .card-spec { width: auto; }
+    .inspect-prompt {
+      position: static;
+      transform: none;
+      background: transparent;
+      box-shadow: none;
+      padding-left: 0;
+      opacity: 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; }
+  }
 </style>
 <script type="importmap">
 { "imports": {
@@ -26,24 +678,252 @@
 </script>
 </head>
 <body>
-<header>
-  <h1>Aset Stadion ITS</h1>
-  <p>Hanya aset yang dipakai pada stadion keseluruhan: tribun Blender, lapangan, lintasan, gawang, dugout, bola, dan lingkungan.</p>
-  <a class="main" href="./stadium.html">▶ Lihat stadion keseluruhan</a>
+<a class="skip-link" href="#catalog">Lewati ke katalog aset</a>
+
+<header class="hero-strip">
+  <div class="wrap hero-inner">
+    <div class="hero-left">
+      <div class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>3D SCENE REPOSITORY // ITS SURABAYA</div>
+      <h1>Aset Stadion ITS</h1>
+      <p class="hero-sub">Hanya aset yang dipakai pada stadion keseluruhan: tribun Blender, lapangan, lintasan, gawang, dugout, bola, dan lingkungan.</p>
+    </div>
+    <div class="hero-actions">
+      <a class="btn-primary" href="./stadium.html">Lihat Stadion Keseluruhan ↗</a>
+    </div>
+  </div>
 </header>
-<div id="list"></div>
-<footer>Grafika Komputer (EF234504) · Three.js r170</footer>
+
+<nav class="toolbar" aria-label="Filter kategori aset">
+  <div class="wrap toolbar-inner">
+    <div class="filter-tabs" role="tablist" id="filter-tabs"></div>
+    <div class="toolbar-meta" id="toolbar-meta"></div>
+  </div>
+</nav>
+
+<main id="catalog">
+  <div class="wrap" id="list"></div>
+</main>
+
+<footer>
+  <div class="wrap footer-inner">
+    <span>GRAFIKA KOMPUTER (EF234504) · INSTITUT TEKNOLOGI SEPULUH NOPEMBER</span>
+    <span>THREE.JS R170 · GLTF 2.0 BINARY</span>
+  </div>
+</footer>
+
+<div class="drawer-backdrop" id="drawer-backdrop"></div>
+<aside class="drawer" id="drawer" aria-hidden="true" aria-labelledby="drawer-title">
+  <div class="drawer-header">
+    <span class="drawer-eyebrow" id="drawer-eyebrow">CAD INSPECTOR</span>
+    <button type="button" class="drawer-close" id="drawer-close" aria-label="Tutup panel detail">✕</button>
+  </div>
+  <div class="drawer-preview">
+    <img id="drawer-img" src="" alt="">
+    <div class="card-vignette"></div>
+  </div>
+  <div class="drawer-body">
+    <div>
+      <h2 class="drawer-title" id="drawer-title"></h2>
+      <p class="drawer-desc" id="drawer-desc"></p>
+    </div>
+    <div class="spec-table">
+      <div class="spec-row"><span class="spec-key">Kategori</span><span class="spec-val" id="spec-group"></span></div>
+      <div class="spec-row"><span class="spec-key">Spesifikasi</span><span class="spec-val" id="spec-dim"></span></div>
+      <div class="spec-row"><span class="spec-key">Penempatan</span><span class="spec-val" id="spec-place"></span></div>
+      <div class="spec-row"><span class="spec-key">Format</span><span class="spec-val" id="spec-format"></span></div>
+      <div class="spec-row"><span class="spec-key">Source Module</span><span class="spec-val" id="spec-file"></span></div>
+    </div>
+    <div class="drawer-actions">
+      <a class="btn-primary" id="drawer-inspect" href="#">Inspect 3D →</a>
+      <a class="btn-secondary" id="drawer-download" href="#" download>⬇ Unduh Model (.GLB)</a>
+    </div>
+  </div>
+</aside>
+
 <script type="module">
   import { ASSETS } from './src/registry.js?v=trackside-20261202';
-  const list = document.getElementById('list');
-  for (const g of [...new Set(ASSETS.map(a => a.group))]) {
-    list.insertAdjacentHTML('beforeend', `<h2>${g.toUpperCase()}</h2><div class="grid">${
-      ASSETS.filter(a => a.group === g).map(a => `
-        <a class="card" href="./viewer.html?asset=${a.id}">
-          <img src="./thumbs/${a.id}.jpg?v=overall-20261202" alt="">
-          <div>${a.label}<small>src/assets/${a.file} · <span class="dl" onclick="event.preventDefault();location.href='./models/${a.id}.glb?v=overall-20261202'">⬇ .glb</span></small></div>
-        </a>`).join('')}</div>`);
+
+  const META = {
+    'tribun-blender': {
+      title: 'Tribun Stadion ITS',
+      format: 'BLENDER',
+      spec: 'Grandstand Utama · GLB Export',
+      desc: 'Model tribun utama Stadion ITS hasil pemodelan Blender dengan struktur atap, tempat duduk, dan ruang tengah.'
+    },
+    'lapangan': {
+      title: 'Lapangan Sepak Bola',
+      format: 'GLB',
+      spec: '105 × 68 M · FIFA Standard',
+      desc: 'Permukaan rumput lapangan sepak bola skala penuh sesuai standar dimensi FIFA.'
+    },
+    'lintasan': {
+      title: 'Lintasan Atletik & Kerb',
+      format: 'GLB',
+      spec: '132 × 86 M · Track Terracotta',
+      desc: 'Lintasan lari tanah merah mengelilingi lapangan lengkap dengan pembatas kerb.'
+    },
+    'gawang': {
+      title: 'Gawang & Jaring',
+      format: 'GLB',
+      spec: '7.32 × 2.44 M · 2 Unit',
+      desc: 'Sepasang tiang gawang regulasi lengkap dengan rangka belakang dan jaring.'
+    },
+    'dugout': {
+      title: 'Dugout Pemain',
+      format: 'GLB',
+      spec: 'Bench Tepi Lapangan · 2 Unit',
+      desc: 'Shelter bangku cadangan pemain dan staf pelatih di sisi selatan lapangan.'
+    },
+    'bola': {
+      title: 'Bola Sepak',
+      format: 'GLB',
+      spec: 'R = 0.22 M · Match Prop',
+      desc: 'Properti bola sepak di titik tengah lapangan untuk simulasi scene keseluruhan.'
+    },
+    'hutan': {
+      title: 'Pepohonan Sekitar Stadion',
+      format: 'THREE.JS',
+      spec: '80 InstancedMesh · Perimeter',
+      desc: 'Distribusi 80 pohon low-poly di area luar lintasan untuk konteks lingkungan kampus.'
+    },
+    'tanah': {
+      title: 'Tanah & Rumput Sekitar',
+      format: 'THREE.JS',
+      spec: '280 × 280 M · Ground Plane',
+      desc: 'Bidang dasar kawasan stadion seluas 280 × 280 meter dengan pengulangan tekstur.'
+    }
+  };
+
+  const groups = [...new Set(ASSETS.map((a) => a.group))];
+  const CATEGORIES = ['SEMUA', ...groups.map((g) => g.toUpperCase())];
+  let activeCategory = 'SEMUA';
+
+  const tabsEl = document.getElementById('filter-tabs');
+  const listEl = document.getElementById('list');
+  const metaEl = document.getElementById('toolbar-meta');
+  const drawer = document.getElementById('drawer');
+  const backdrop = document.getElementById('drawer-backdrop');
+  const drawerClose = document.getElementById('drawer-close');
+
+  function countFor(cat) {
+    if (cat === 'SEMUA') return ASSETS.length;
+    return ASSETS.filter((a) => a.group.toUpperCase() === cat).length;
   }
+
+  function renderTabs() {
+    tabsEl.innerHTML = CATEGORIES.map((cat) => {
+      const selected = cat === activeCategory;
+      return `<button type="button" class="tab-btn" role="tab" aria-selected="${selected}" data-cat="${cat}">${cat} (${countFor(cat)})</button>`;
+    }).join('');
+  }
+
+  function renderCatalog() {
+    const visibleGroups = activeCategory === 'SEMUA'
+      ? groups
+      : groups.filter((g) => g.toUpperCase() === activeCategory);
+
+    metaEl.textContent = `${countFor(activeCategory)} ASET DITAMPILKAN`;
+
+    listEl.innerHTML = visibleGroups.map((group) => {
+      const items = ASSETS.filter((a) => a.group === group);
+      return `
+        <section class="section-block" aria-labelledby="sec-${group.toLowerCase()}">
+          <div class="section-head">
+            <div class="section-title-group">
+              <span class="section-tag" aria-hidden="true"></span>
+              <h2 id="sec-${group.toLowerCase()}">${group}</h2>
+            </div>
+            <span class="section-count">${items.length} KOMPONEN</span>
+          </div>
+          <div class="grid">
+            ${items.map((a) => {
+              const m = META[a.id] || { title: a.label, format: 'GLB', spec: a.group, desc: a.label };
+              return `
+                <article class="card" tabindex="0" role="button" aria-label="Inspeksi ${m.title}" data-id="${a.id}">
+                  <div class="card-viewport">
+                    <img src="./thumbs/${a.id}.jpg?v=overall-20261202" alt="${m.title}" loading="lazy">
+                    <div class="card-vignette"></div>
+                    <span class="cat-badge">${a.group}</span>
+                    <span class="format-badge">${m.format}</span>
+                  </div>
+                  <div class="card-footer">
+                    <h3 class="card-title">${m.title}</h3>
+                    <div class="card-meta-row">
+                      <span class="card-spec">${m.spec}</span>
+                      <a class="inspect-prompt" href="./viewer.html?asset=${a.id}" data-direct="1">Inspect 3D →</a>
+                    </div>
+                  </div>
+                </article>
+              `;
+            }).join('')}
+          </div>
+        </section>
+      `;
+    }).join('');
+  }
+
+  function openDrawer(id) {
+    const a = ASSETS.find((x) => x.id === id);
+    if (!a) return;
+    const m = META[a.id] || { title: a.label, format: 'GLB', spec: a.group, desc: a.label };
+    document.getElementById('drawer-eyebrow').textContent = `CAD INSPECTOR // ${a.id.toUpperCase()}`;
+    const img = document.getElementById('drawer-img');
+    img.src = `./thumbs/${a.id}.jpg?v=overall-20261202`;
+    img.alt = m.title;
+    document.getElementById('drawer-title').textContent = m.title;
+    document.getElementById('drawer-desc').textContent = m.desc;
+    document.getElementById('spec-group').textContent = a.group;
+    document.getElementById('spec-dim').textContent = m.spec;
+    document.getElementById('spec-place').textContent = `${a.placements.length} instance di scene`;
+    document.getElementById('spec-format').textContent = `${m.format} · Three.js`;
+    document.getElementById('spec-file').textContent = `src/assets/${a.file}`;
+    document.getElementById('drawer-inspect').href = `./viewer.html?asset=${a.id}`;
+    document.getElementById('drawer-download').href = `./models/${a.id}.glb?v=overall-20261202`;
+
+    drawer.classList.add('open');
+    drawer.setAttribute('aria-hidden', 'false');
+    backdrop.classList.add('open');
+    drawerClose.focus();
+  }
+
+  function closeDrawer() {
+    drawer.classList.remove('open');
+    drawer.setAttribute('aria-hidden', 'true');
+    backdrop.classList.remove('open');
+  }
+
+  tabsEl.addEventListener('click', (e) => {
+    const btn = e.target.closest('.tab-btn');
+    if (!btn) return;
+    activeCategory = btn.dataset.cat;
+    renderTabs();
+    renderCatalog();
+  });
+
+  listEl.addEventListener('click', (e) => {
+    if (e.target.closest('[data-direct="1"]')) return;
+    const card = e.target.closest('.card');
+    if (card) openDrawer(card.dataset.id);
+  });
+
+  listEl.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      const card = e.target.closest('.card');
+      if (card && !e.target.closest('a')) {
+        e.preventDefault();
+        openDrawer(card.dataset.id);
+      }
+    }
+  });
+
+  drawerClose.addEventListener('click', closeDrawer);
+  backdrop.addEventListener('click', closeDrawer);
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && drawer.classList.contains('open')) closeDrawer();
+  });
+
+  renderTabs();
+  renderCatalog();
 </script>
 </body>
 </html>

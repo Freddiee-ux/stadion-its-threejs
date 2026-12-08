@@ -2,11 +2,70 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Tribun Blender dan Lapangan Stadion ITS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
-  html,body{margin:0;height:100%;overflow:hidden;background:#111;font-family:system-ui,sans-serif}
-  canvas{display:block}
-  #hud{position:absolute;left:12px;top:12px;color:#e8f0ff;background:rgba(10,20,40,.72);padding:8px 10px;border-radius:6px;font:13px/1.5 monospace;white-space:pre;pointer-events:none}
+  :root {
+    --bg: #0E0F10;
+    --surface: rgba(21, 23, 24, 0.88);
+    --border: #26292C;
+    --text: #F3F4F6;
+    --accent: #C8F169;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    height: 100%;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+  }
+  canvas { display: block; }
+  #hud {
+    position: absolute;
+    left: 16px;
+    top: 16px;
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 10px 14px;
+    border-radius: 6px;
+    font: 11px/1.6 'JetBrains Mono', ui-monospace, monospace;
+    font-variant-numeric: tabular-nums;
+    white-space: pre;
+    pointer-events: none;
+    backdrop-filter: blur(8px);
+  }
+  #back {
+    position: absolute;
+    left: 16px;
+    bottom: 16px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 0 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    color: var(--text);
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    text-decoration: none;
+    backdrop-filter: blur(8px);
+    transition: border-color 140ms ease, color 140ms ease;
+  }
+  #back:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
 </style>
 <script type="importmap">
 { "imports": {
@@ -16,7 +75,8 @@
 </script>
 </head>
 <body>
-<div id="hud"></div>
+<div id="hud">Memuat scene...</div>
+<a id="back" href="./index.html">← Kembali ke Katalog</a>
 <script type="module" src="./src/stadium-main.js?v=orbit-20261202"></script>
 </body>
 </html>

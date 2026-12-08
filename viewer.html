@@ -2,14 +2,87 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Asset Viewer — Stadion ITS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
-  html,body{margin:0;height:100%;overflow:hidden;background:#1d2433;font-family:system-ui,sans-serif}
-  canvas{display:block}
-  #info{position:absolute;left:12px;top:12px;color:#e8f0ff;background:rgba(10,20,40,.78);padding:10px 12px;border-radius:8px;font-size:13px;line-height:1.55;max-width:360px;pointer-events:none}
-  #info b{color:#ffcf8f;font-size:15px}
-  #info .k{color:#9fb6d6}
-  #back{position:absolute;left:12px;bottom:12px;color:#9fd0ff;font-size:13px}
+  :root {
+    --bg: #0E0F10;
+    --surface: rgba(21, 23, 24, 0.9);
+    --border: #26292C;
+    --text: #F3F4F6;
+    --muted: #8A8F98;
+    --accent: #C8F169;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    height: 100%;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  }
+  canvas { display: block; }
+  #info {
+    position: absolute;
+    left: 16px;
+    top: 16px;
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 14px 16px;
+    border-radius: 6px;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 11px;
+    line-height: 1.65;
+    max-width: 360px;
+    pointer-events: none;
+    backdrop-filter: blur(8px);
+    font-variant-numeric: tabular-nums;
+  }
+  #info b {
+    display: block;
+    font-family: 'Space Grotesk', system-ui, sans-serif;
+    color: var(--text);
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    margin-bottom: 4px;
+  }
+  #info .k {
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  #back {
+    position: absolute;
+    left: 16px;
+    bottom: 16px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 0 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    color: var(--text);
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    text-decoration: none;
+    backdrop-filter: blur(8px);
+    transition: border-color 140ms ease, color 140ms ease;
+  }
+  #back:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
 </style>
 <script type="importmap">
 { "imports": {
@@ -19,8 +92,8 @@
 </script>
 </head>
 <body>
-<div id="info"></div>
-<a id="back" href="./index.html">← daftar aset</a>
+<div id="info">Memuat aset...</div>
+<a id="back" href="./index.html">← Kembali ke Katalog</a>
 <script type="module" src="./src/viewer.js?v=trackside-20261202"></script>
 </body>
 </html>
