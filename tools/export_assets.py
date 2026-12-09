@@ -1,7 +1,7 @@
-"""Ekspor thumbnail + file .glb untuk setiap aset, lalu verifikasi .glb bisa dimuat ulang.
+"""Ekspor thumbnail dari GLB Blender, lalu verifikasi GLB bisa dimuat ulang.
 Pemakaian: python3 tools/export_assets.py   (butuh: pip install playwright; Chrome)
 """
-import base64, json, subprocess, sys, time, os
+import json, subprocess, sys, time, os
 from playwright.sync_api import sync_playwright
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -30,12 +30,7 @@ try:
             pg.wait_for_function('window.__ready === true', timeout=180000)
             pg.wait_for_timeout(200)
             pg.screenshot(path=f'{ROOT}/thumbs/{aid}.jpg')
-            if aid == 'tribun-blender':
-                # Simpan GLB Blender asli; thumbnail dibuat dari viewer yang memakai model ini.
-                glb = open(f'{ROOT}/models/{aid}.glb', 'rb').read()
-            else:
-                glb = base64.b64decode(pg.evaluate('window.exportGLBBase64()'))
-                open(f'{ROOT}/models/{aid}.glb', 'wb').write(glb)
+            glb = open(f'{ROOT}/models/{aid}.glb', 'rb').read()
             report[aid] = {'glb_kb': round(len(glb) / 1024, 1), 'info': pg.inner_text('#info').replace('\n', ' | ')}
             print(aid, report[aid]['glb_kb'], 'KB', errs[-1] if errs else '')
         # verifikasi: muat ulang setiap .glb dengan GLTFLoader

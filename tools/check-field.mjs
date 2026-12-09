@@ -1,29 +1,18 @@
 import assert from 'node:assert/strict';
-import * as THREE from 'three';
-import { createField } from '../src/assets/field.js';
+import { assetDocument } from './check-progress.mjs';
 
-const field = createField();
-assert.equal(field.name, 'LapanganSepakBola');
-assert.equal(field.children[0].castShadow, false, 'Ground must not cast self-shadows onto grass just above it');
-assert.equal(field.children.filter(o => o.name.startsWith('Rumput_')).length, 14);
-const grass = new THREE.Box3();
-for (const stripe of field.children.filter(o => o.name.startsWith('Rumput_'))) {
-  grass.union(new THREE.Box3().setFromObject(stripe));
+const doc = assetDocument('lapangan');
+const markings = doc.nodes.find(node => node.name === 'Marka lapangan 102 x 70 m');
+assert(markings);
+const attributes = doc.meshes[markings.mesh].primitives.map(primitive => doc.accessors[primitive.attributes.POSITION]);
+for (const [axis, size] of [[0, 102], [2, 70]]) {
+  const low = Math.min(...attributes.map(accessor => accessor.min[axis]));
+  const high = Math.max(...attributes.map(accessor => accessor.max[axis]));
+  assert(Math.abs(high - low - .105 - size) < .004, 'Dimensi marka lapangan berbeda');
 }
-const size = grass.getSize(new THREE.Vector3());
-assert(Math.abs(size.x - 105) < 0.001);
-assert(Math.abs(size.z - 68) < 0.001);
-for (const name of ['BatasLapangan', 'GarisTengah', 'LingkaranTengah', 'TitikTengah']) {
-  assert(field.getObjectByName(name), name);
-}
-assert.equal(field.children.filter(o => o.name.startsWith('KotakPenalti_')).length, 2);
-assert.equal(field.children.filter(o => o.name.startsWith('KotakGawang_')).length, 2);
-assert.equal(field.children.filter(o => o.name.startsWith('BusurPenalti_')).length, 2);
-assert.equal(field.children.filter(o => o.name.startsWith('BusurSudut_')).length, 4);
-field.traverse(o => {
-  if (o.isMesh) {
-    const positions = o.geometry.attributes.position.array;
-    assert(positions.every(Number.isFinite), o.name);
-  }
-});
-console.log('PASS: 105 x 68 m pitch, fourteen grass stripes, center/penalty/goal/corner markings.');
+const terrain = doc.nodes.find(node => node.name === 'Lapangan rumput dan apron oval');
+assert(terrain);
+const grass = doc.materials[doc.meshes[terrain.mesh].primitives[0].material];
+assert(grass.pbrMetallicRoughness.baseColorTexture);
+assert(grass.normalTexture);
+console.log('PASS: lapangan 102 × 70 m dan tekstur rumput dari Blender.');

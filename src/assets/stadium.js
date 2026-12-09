@@ -1,21 +1,18 @@
-import * as THREE from 'three';
-import { ASSETS } from '../registry.js?v=trackside-20261202';
+import { Group } from 'three';
+import { ASSETS } from '../registry.js';
 
-export async function createStadium() {
-  const stadium = new THREE.Group();
+export async function createStadium(onProgress = () => {}) {
+  const stadium = new Group();
   stadium.name = 'StadionITS';
-  for (const asset of ASSETS) {
-    const prototype = await asset.create();
-    for (const [x, y, z, rotation] of asset.placements) {
-      // Pertahankan normalisasi lokal model Blender saat menambahkan posisi scene.
-      const instance = new THREE.Group();
-      instance.name = asset.label;
-      instance.userData.assetId = asset.id;
-      instance.position.set(x, y, z);
-      instance.rotation.y = rotation;
-      instance.add(prototype.clone(true));
-      stadium.add(instance);
-    }
-  }
+  let loaded = 0;
+  const groups = await Promise.all(ASSETS.map(async (asset) => {
+    const group = await asset.create();
+    group.name = asset.label;
+    group.userData.assetId = asset.id;
+    onProgress(++loaded, ASSETS.length);
+    return group;
+  }));
+  // All groups already use the same world coordinates in meters.
+  stadium.add(...groups);
   return stadium;
 }

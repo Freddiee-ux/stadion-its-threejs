@@ -1,82 +1,168 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="id">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Tribun Blender dan Lapangan Stadion ITS</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-<style>
-  :root {
-    --bg: #0E0F10;
-    --surface: rgba(21, 23, 24, 0.88);
-    --border: #26292C;
-    --text: #F3F4F6;
-    --accent: #C8F169;
-  }
-  *, *::before, *::after { box-sizing: border-box; }
-  html, body {
-    margin: 0;
-    height: 100%;
-    overflow: hidden;
-    background: var(--bg);
-    color: var(--text);
-    font-family: 'JetBrains Mono', ui-monospace, monospace;
-  }
-  canvas { display: block; }
-  #hud {
-    position: absolute;
-    left: 16px;
-    top: 16px;
-    color: var(--text);
-    background: var(--surface);
-    border: 1px solid var(--border);
-    padding: 10px 14px;
-    border-radius: 6px;
-    font: 11px/1.6 'JetBrains Mono', ui-monospace, monospace;
-    font-variant-numeric: tabular-nums;
-    white-space: pre;
-    pointer-events: none;
-    backdrop-filter: blur(8px);
-  }
-  #back {
-    position: absolute;
-    left: 16px;
-    bottom: 16px;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    min-height: 40px;
-    padding: 0 14px;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 4px;
-    color: var(--text);
-    font-family: 'JetBrains Mono', ui-monospace, monospace;
-    font-size: 11px;
-    font-weight: 500;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    text-decoration: none;
-    backdrop-filter: blur(8px);
-    transition: border-color 140ms ease, color 140ms ease;
-  }
-  #back:hover {
-    border-color: var(--accent);
-    color: var(--accent);
-  }
-</style>
-<script type="importmap">
-{ "imports": {
-  "three": "./node_modules/three/build/three.module.js",
-  "three/addons/": "./node_modules/three/examples/jsm/"
-}}
-</script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Stadion ITS — Jelajah 3D</title>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./node_modules/three/build/three.module.js",
+        "three/addons/": "./node_modules/three/examples/jsm/"
+      }
+    }
+  </script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #eef5f8;
+      --muted: #b4c6ce;
+      --accent: #c8f169;
+      --panel: rgb(13 27 38 / .92);
+      --edge: rgb(208 231 243 / .19);
+      font: 15px/1.4 system-ui, sans-serif;
+    }
+    * { box-sizing: border-box }
+    [hidden] { display: none !important }
+    html, body { margin: 0; width: 100%; height: 100%; overflow: hidden }
+    body {
+      color: var(--ink);
+      background: linear-gradient(#a6baca 52%, #7a855d 53%);
+    }
+    #viewport, #viewport > canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block }
+    #viewport { touch-action: none }
+    #viewport > canvas:focus { outline: none }
+    button, input, select { font: inherit }
+    button, select {
+      color: var(--ink);
+      background: #172e3d;
+      padding: .55rem .85rem;
+      border: 1px solid var(--edge);
+      border-radius: .45rem;
+    }
+    button { cursor: pointer; font-weight: 650 }
+    button:hover:not(:disabled), button[aria-pressed="true"] { background: #28536b }
+    button:disabled { opacity: .55; cursor: default }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px }
+    #header {
+      position: absolute; top: 18px; left: 20px; right: 20px;
+      display: flex; gap: 16px; align-items: flex-start; justify-content: space-between;
+      pointer-events: none;
+    }
+    .identity, .modes, .card, .map, .legend, .notice {
+      background: var(--panel);
+      border: 1px solid var(--edge);
+      box-shadow: 0 8px 30px rgb(14 23 30 / .15);
+    }
+    .identity {
+      text-decoration: none; color: var(--ink); pointer-events: auto;
+      min-height: 48px; padding: 8px 14px 8px 10px; border-radius: .65rem;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .identity-mark {
+      display: grid; place-items: center; width: 30px; height: 30px;
+      border-radius: .35rem; color: #112b3b; background: var(--accent);
+      font-size: .63rem; font-weight: 900; letter-spacing: .045em;
+    }
+    .identity strong { display: block; font-size: .93rem; line-height: 1.16 }
+    .identity small { display: block; color: var(--muted); font-size: .67rem; margin-top: 3px }
+    .modes { display: flex; gap: 4px; padding: 4px; border-radius: .65rem; pointer-events: auto }
+    .modes button { border-color: transparent; font-size: .8rem }
+    .modes button:not([aria-pressed="true"]) { background: transparent }
+    .card {
+      position: absolute; left: clamp(16px, 4vw, 64px); bottom: max(24px, 7vh);
+      width: min(375px, calc(100vw - 32px)); padding: 22px;
+      border-radius: .85rem;
+    }
+    .card h1 { margin: 0 0 .45rem; font-size: clamp(1.45rem, 3.4vw, 2.15rem); line-height: 1.06; letter-spacing: -.035em }
+    .card p { margin: 0 0 .95rem; color: var(--muted); font-size: .86rem }
+    .card label { display: block; color: var(--muted); font-size: .72rem; margin-bottom: .3rem }
+    .actions { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem }
+    .actions select { min-width: 0; flex: 1; padding-left: .65rem }
+    .primary { color: #092637; background: var(--accent); border-color: var(--accent) }
+    .primary:hover:not(:disabled) { background: #e1ffa0; color: #092637 }
+    #loadingProgress { accent-color: var(--accent); width: 100%; height: .55rem }
+    .map {
+      position: absolute; right: 20px; bottom: 20px;
+      margin: 0; padding: 10px 11px 8px; border-radius: .65rem;
+      pointer-events: none;
+    }
+    .map figcaption { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; font-size: .72rem; font-weight: 700 }
+    .map figcaption span { color: var(--muted); font-size: .65rem }
+    #mini { display: block; width: 152px; height: 118px; border-radius: .3rem; background: #182e39 }
+    .legend {
+      position: absolute; left: 20px; bottom: 20px; display: flex; gap: 12px; flex-wrap: wrap;
+      padding: 8px 11px; border-radius: .6rem; font-size: .73rem; pointer-events: none;
+    }
+    .legend span { color: var(--muted); white-space: nowrap }
+    kbd { display: inline-block; font: inherit; font-weight: 750; color: var(--ink); border: 1px solid var(--edge); border-radius: .23rem; padding: 0 .27rem; margin-right: .15rem }
+    .notice { position: absolute; top: 82px; left: 50%; transform: translateX(-50%); max-width: 90vw; width: max-content; margin: 0; padding: 8px 13px; border-radius: .5rem; font-size: .78rem; pointer-events: none }
+    #aim { position: absolute; top: 50%; left: 50%; width: 6px; height: 6px; transform: translate(-50%, -50%); border-radius: 50%; background: #fff; box-shadow: 0 0 0 2px #0e1e2b55; pointer-events: none }
+    #touch { position: absolute; bottom: 20px; left: 20px; display: grid; grid-template-columns: repeat(3, 44px); gap: 4px; touch-action: none }
+    #touch button { min-height: 43px; padding: 0; font-size: 1.1rem; background: var(--panel); touch-action: none; user-select: none }
+    #touch [data-key="KeyW"] { grid-column: 2 }
+    #touch [data-key="KeyA"] { grid-column: 1; grid-row: 2 }
+    #touch [data-key="KeyS"] { grid-column: 2; grid-row: 2 }
+    #touch [data-key="KeyD"] { grid-column: 3; grid-row: 2 }
+    @media (max-width: 610px) {
+      #header { top: 10px; left: 10px; right: 10px; gap: 6px }
+      .modes button { padding-inline: .55rem }
+      .map { right: 10px; bottom: 10px; padding: 7px }
+      #mini { width: 105px; height: 82px }
+      .card { bottom: 18px }
+      .map[data-obscured="true"] { display: none }
+      .legend { left: 10px; bottom: 10px; max-width: calc(100% - 145px); gap: 5px }
+      .notice { top: 69px }
+    }
+    @media (pointer: coarse) { .legend[data-kind="walk"] { display: none } }
+  </style>
 </head>
 <body>
-<div id="hud">Memuat scene...</div>
-<a id="back" href="./index.html">← Kembali ke Katalog</a>
-<script type="module" src="./src/stadium-main.js?v=orbit-20261202"></script>
+  <main id="viewport" aria-label="Pemandangan tiga dimensi Stadion ITS"></main>
+  <header id="header">
+    <a class="identity" href="./index.html" aria-label="Kembali ke katalog">
+      <span class="identity-mark" aria-hidden="true">ITS</span>
+      <div><strong>Stadion ITS</strong><small>Kembali ke katalog</small></div>
+    </a>
+    <nav class="modes" aria-label="Mode tampilan">
+      <button id="walkMode" type="button" aria-pressed="true" disabled>Jalan kaki</button>
+      <button id="mapMode" type="button" aria-pressed="false" disabled>Tampak atas</button>
+    </nav>
+  </header>
+
+  <section class="card" id="panel" aria-labelledby="panelTitle">
+    <h1 id="panelTitle">Jelajahi stadion</h1>
+    <p id="panelText" role="status">Memuat model Stadion ITS…</p>
+    <progress id="loadingProgress" aria-label="Progres memuat stadion"></progress>
+    <div id="startOptions" hidden>
+      <label for="spawn">Titik awal</label>
+      <div class="actions">
+        <select id="spawn">
+          <option value="front">Depan tribun</option>
+          <option value="field">Lapangan</option>
+          <option value="rear">Pintu belakang</option>
+        </select>
+        <button class="primary" id="start" type="button">Mulai berjalan</button>
+      </div>
+    </div>
+  </section>
+
+  <figure class="map" id="mapHud" hidden>
+    <figcaption>Denah lokasi <span>U ↑</span></figcaption>
+    <canvas id="mini" width="304" height="236" aria-label="Posisi pemain pada denah stadion"></canvas>
+  </figure>
+  <div class="legend" id="legend" data-kind="walk" hidden>
+    <span><kbd>WASD</kbd> Jalan</span><span>Mouse · Lihat</span><span><kbd>Shift</kbd> Lari</span><span><kbd>Esc</kbd> Jeda</span>
+  </div>
+  <div id="aim" aria-hidden="true" hidden></div>
+  <p class="notice" id="notice" role="status" hidden></p>
+  <div id="touch" aria-label="Kontrol gerak sentuh" hidden>
+    <button data-key="KeyW" aria-label="Maju">↑</button>
+    <button data-key="KeyA" aria-label="Ke kiri">←</button>
+    <button data-key="KeyS" aria-label="Mundur">↓</button>
+    <button data-key="KeyD" aria-label="Ke kanan">→</button>
+  </div>
+
+  <script type="module" src="./src/stadium-main.js"></script>
 </body>
 </html>

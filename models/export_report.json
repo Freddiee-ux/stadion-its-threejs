@@ -1,42 +1,38 @@
 {
   "tribun-blender": {
-    "glb_kb": 11309.2,
-    "info": "Tribun Stadion ITS - Blender | Kategori Tribun  ·  File src/assets/blenderGrandstand.js | Ukuran 45,13 × 12,02 × 20,95 m | Mesh 284  ·  Material 28  ·  Segitiga 66.846",
-    "reload": "OK, 284 mesh"
-  },
-  "lapangan": {
-    "glb_kb": 116.3,
-    "info": "Lapangan sepak bola 105 x 68 m | Kategori Lapangan  ·  File src/assets/field.js | Ukuran 115 × 0,18 × 78 m | Mesh 46  ·  Material 4  ·  Segitiga 1.708",
-    "reload": "OK, 46 mesh"
-  },
-  "lintasan": {
-    "glb_kb": 1568.6,
-    "info": "Lintasan tanah merah dan kerb | Kategori Lapangan  ·  File src/assets/track.js | Ukuran 132 × 0,32 × 86 m | Mesh 485  ·  Material 3  ·  Segitiga 12.009",
-    "reload": "OK, 485 mesh"
-  },
-  "gawang": {
-    "glb_kb": 15.7,
-    "info": "Gawang dan jaring | Kategori Lapangan  ·  File src/assets/goal.js | Ukuran 1,9 × 2,55 × 7,46 m | Mesh 7  ·  Material 2  ·  Segitiga 144",
-    "reload": "OK, 7 mesh"
+    "file": "models/tribun-blender.glb",
+    "bytes": 12434832,
+    "objects": 214,
+    "textures": 20
   },
   "dugout": {
-    "glb_kb": 11.4,
-    "info": "Dugout bangku cadangan | Kategori Lapangan  ·  File src/assets/dugout.js | Ukuran 4,5 × 2,33 × 2,66 m | Mesh 5  ·  Material 3  ·  Segitiga 112",
-    "reload": "OK, 5 mesh"
-  },
-  "bola": {
-    "glb_kb": 27.7,
-    "info": "Bola sepak | Kategori Lapangan  ·  File src/assets/ball.js | Ukuran 0,44 × 0,44 × 0,44 m | Mesh 1  ·  Material 1  ·  Segitiga 960",
-    "reload": "OK, 1 mesh"
-  },
-  "hutan": {
-    "glb_kb": 20.3,
-    "info": "Pepohonan sekitar stadion | Kategori Lingkungan  ·  File src/assets/tree.js | Ukuran 257,74 × 17,4 × 224,2 m | Mesh 2  ·  Material 2  ·  Segitiga 8.320",
-    "reload": "OK, 2 mesh"
+    "file": "models/dugout.glb",
+    "bytes": 349124,
+    "objects": 92,
+    "textures": 0
   },
   "tanah": {
-    "glb_kb": 256.4,
-    "info": "Tanah dan rumput sekitar | Kategori Lingkungan  ·  File src/assets/ground.js | Ukuran 280 × 0 × 280 m | Mesh 1  ·  Material 1  ·  Segitiga 2",
-    "reload": "OK, 1 mesh"
+    "file": "models/tanah.glb",
+    "bytes": 2239104,
+    "objects": 1,
+    "textures": 2
+  },
+  "lapangan": {
+    "file": "models/lapangan.glb",
+    "bytes": 2818628,
+    "objects": 2,
+    "textures": 3
+  },
+  "lintasan": {
+    "file": "models/lintasan.glb",
+    "bytes": 4011168,
+    "objects": 2,
+    "textures": 2
+  },
+  "gawang": {
+    "file": "models/gawang.glb",
+    "bytes": 1214340,
+    "objects": 4,
+    "textures": 0
   }
 }

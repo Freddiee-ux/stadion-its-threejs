@@ -688,7 +688,7 @@
       <p class="hero-sub">Hanya aset yang dipakai pada stadion keseluruhan: tribun Blender, lapangan, lintasan, gawang, dugout, bola, dan lingkungan.</p>
     </div>
     <div class="hero-actions">
-      <a class="btn-primary" href="./stadium.html">Lihat Stadion Keseluruhan ↗</a>
+      <a class="btn-primary" href="./stadium.html">Jelajahi Stadion ↗</a>
     </div>
   </div>
 </header>
@@ -741,7 +741,7 @@
 </aside>
 
 <script type="module">
-  import { ASSETS } from './src/registry.js?v=trackside-20261202';
+  import { ASSETS } from './src/registry.js';
 
   const META = {
     'tribun-blender': {
@@ -753,8 +753,8 @@
     'lapangan': {
       title: 'Lapangan Sepak Bola',
       format: 'GLB',
-      spec: '105 × 68 M · FIFA Standard',
-      desc: 'Permukaan rumput lapangan sepak bola skala penuh sesuai standar dimensi FIFA.'
+      spec: '105 × 68 M · Ukuran lapangan',
+      desc: 'Permukaan rumput alami dengan marka pudar dan ukuran 102 × 70 meter.'
     },
     'lintasan': {
       title: 'Lintasan Atletik & Kerb',
@@ -772,19 +772,7 @@
       title: 'Dugout Pemain',
       format: 'GLB',
       spec: 'Bench Tepi Lapangan · 2 Unit',
-      desc: 'Shelter bangku cadangan pemain dan staf pelatih di sisi selatan lapangan.'
-    },
-    'bola': {
-      title: 'Bola Sepak',
-      format: 'GLB',
-      spec: 'R = 0.22 M · Match Prop',
-      desc: 'Properti bola sepak di titik tengah lapangan untuk simulasi scene keseluruhan.'
-    },
-    'hutan': {
-      title: 'Pepohonan Sekitar Stadion',
-      format: 'THREE.JS',
-      spec: '80 InstancedMesh · Perimeter',
-      desc: 'Distribusi 80 pohon low-poly di area luar lintasan untuk konteks lingkungan kampus.'
+      desc: 'Dua bangku cadangan biru di antara tribun dan lintasan, menghadap lapangan.'
     },
     'tanah': {
       title: 'Tanah & Rumput Sekitar',
@@ -841,7 +829,7 @@
               return `
                 <article class="card" tabindex="0" role="button" aria-label="Inspeksi ${m.title}" data-id="${a.id}">
                   <div class="card-viewport">
-                    <img src="./thumbs/${a.id}.jpg?v=overall-20261202" alt="${m.title}" loading="lazy">
+                    <img src="./thumbs/${a.id}.jpg?v=jelajah-20261209" alt="${m.title}" loading="lazy">
                     <div class="card-vignette"></div>
                     <span class="cat-badge">${a.group}</span>
                     <span class="format-badge">${m.format}</span>
@@ -868,17 +856,17 @@
     const m = META[a.id] || { title: a.label, format: 'GLB', spec: a.group, desc: a.label };
     document.getElementById('drawer-eyebrow').textContent = `CAD INSPECTOR // ${a.id.toUpperCase()}`;
     const img = document.getElementById('drawer-img');
-    img.src = `./thumbs/${a.id}.jpg?v=overall-20261202`;
+    img.src = `./thumbs/${a.id}.jpg?v=jelajah-20261209`;
     img.alt = m.title;
     document.getElementById('drawer-title').textContent = m.title;
     document.getElementById('drawer-desc').textContent = m.desc;
     document.getElementById('spec-group').textContent = a.group;
     document.getElementById('spec-dim').textContent = m.spec;
-    document.getElementById('spec-place').textContent = `${a.placements.length} instance di scene`;
+    document.getElementById('spec-place').textContent = `${a.instances} instance di scene`;
     document.getElementById('spec-format').textContent = `${m.format} · Three.js`;
-    document.getElementById('spec-file').textContent = `src/assets/${a.file}`;
+    document.getElementById('spec-file').textContent = `models/${a.file}`;
     document.getElementById('drawer-inspect').href = `./viewer.html?asset=${a.id}`;
-    document.getElementById('drawer-download').href = `./models/${a.id}.glb?v=overall-20261202`;
+    document.getElementById('drawer-download').href = `./models/${a.id}.glb?v=jelajah-20261209`;
 
     drawer.classList.add('open');
     drawer.setAttribute('aria-hidden', 'false');

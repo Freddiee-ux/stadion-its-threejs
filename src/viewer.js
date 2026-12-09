@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
 import GUI from 'three/addons/libs/lil-gui.module.min.js';
-import { ASSETS } from './registry.js?v=trackside-20261202';
+import { ASSETS } from './registry.js';
 import { countTriangles } from './lib/common.js?v=overall-20261202';
 
 const params = new URLSearchParams(location.search);
@@ -102,7 +102,7 @@ async function loadAsset(id) {
   pivot.traverse((o) => { if (o.isMesh || o.isLine) { meshes++; [].concat(o.material).forEach((m) => mats.add(m)); } });
   const fmt = (v) => v.toLocaleString('id-ID', { maximumFractionDigits: 2 });
   info.innerHTML = `<b>${def.label}</b><br>
-    <span class="k">Kategori</span> ${def.group} &nbsp;·&nbsp; <span class="k">File</span> src/assets/${def.file}<br>
+    <span class="k">Kategori</span> ${def.group} &nbsp;·&nbsp; <span class="k">File</span> models/${def.file}<br>
     <span class="k">Ukuran</span> ${fmt(size.x)} × ${fmt(size.y)} × ${fmt(size.z)} m<br>
     <span class="k">Mesh</span> ${meshes} &nbsp;·&nbsp; <span class="k">Material</span> ${mats.size} &nbsp;·&nbsp; <span class="k">Segitiga</span> ${fmt(countTriangles(pivot))}`;
   history.replaceState(null, '', `?asset=${def.id}${CAPTURE ? '&capture' : ''}`);
