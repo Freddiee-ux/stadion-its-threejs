@@ -1,4 +1,8 @@
 import { createStadium } from './assets/stadium.js';
+import { createLightingSystem } from './scene/lighting.js';
+import { createEnvironment } from './scene/environment.js';
+import { createTourSystem } from './features/tour.js';
+import { createInteractionSystem } from './features/interactions.js';
 
 const $ = id => document.getElementById(id);
 const viewport = $('viewport');
@@ -10,11 +14,33 @@ const startOptions = $('startOptions');
 const notice = $('notice');
 const walkMode = $('walkMode');
 const mapMode = $('mapMode');
+const orthoMode = $('orthoMode');
+const tourMode = $('tourMode');
+const tourCard = $('tourCard');
+const tourTitle = $('tourTitle');
+const tourBadge = $('tourBadge');
+const tourDesc = $('tourDesc');
+const tourDots = $('tourDots');
+const tourAuto = $('tourAuto');
+const tourPrev = $('tourPrev');
+const tourNext = $('tourNext');
+const tourClose = $('tourClose');
+const interactHint = $('interactHint');
+const lightToggle = $('lightToggle');
+const lightPanel = $('lightPanel');
+const timeLabel = $('timeLabel');
+const timeSlider = $('timeSlider');
+const autoCycle = $('autoCycle');
+const sunSlider = $('sunSlider');
+const sunVal = $('sunVal');
+const floodMode = $('floodMode');
+const shadowToggle = $('shadowToggle');
+const presetButtons = [...lightPanel.querySelectorAll('[data-time]')];
 const mapHud = $('mapHud');
 const legend = $('legend');
 const aim = $('aim');
 const touch = $('touch');
-const coarse = matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0;
+const coarse = matchMedia('(pointer: coarse)').matches;
 const spawnPoints = {
   front: { feet: [0, 0, 22], target: [0, 3.4, 0] },
   field: { feet: [-13, 0, 59], target: [0, 3.9, 0] },
@@ -52,22 +78,6 @@ async function initialize() {
   canvas.tabIndex = -1;
   canvas.setAttribute('aria-label', 'Tampilan simulasi stadion');
   const scene = new T.Scene();
-  const sky = new T.Color(0xb6cbd7);
-  scene.background = sky;
-  const walkFog = new T.Fog(sky, 75, 280);
-  scene.fog = walkFog;
-  scene.add(new T.HemisphereLight(0xdceeff, 0x898371, 2.05));
-  const sun = new T.DirectionalLight(0xfff1df, 2.65);
-  sun.position.set(-35, 69, 34);
-  sun.target.position.set(0, 0, 3);
-  sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048);
-  Object.assign(sun.shadow.camera, { left: -43, right: 43, bottom: -40, top: 40, near: 0.5, far: 155 });
-  sun.shadow.normalBias = 0.028;
-  sun.shadow.bias = -0.00012;
-  sun.shadow.autoUpdate = false;
-  sun.shadow.needsUpdate = true;
-  scene.add(sun, sun.target);
 
   const model = await createStadium((loaded, total) => {
     progress.max = total;
@@ -76,6 +86,10 @@ async function initialize() {
   });
   scene.add(model);
   model.updateWorldMatrix(true, true);
+
+  const lighting = createLightingSystem({ THREE: T, renderer, scene, model });
+  const environment = createEnvironment({ THREE: T, scene });
+  const interactions = createInteractionSystem({ THREE: T, model, environment, showNotice });
 
   const collider = new T.Group();
   const mapFeatures = Object.create(null);
@@ -112,8 +126,9 @@ async function initialize() {
   const area = mapFeatures.ground || site;
   const siteCenter = site.getCenter(new T.Vector3());
   const sphere = site.getBoundingSphere(new T.Sphere());
-  const walkCamera = new T.PerspectiveCamera(64, 1, 0.05, 450);
-  const mapCamera = new T.PerspectiveCamera(43, 1, 0.15, 750);
+  const walkCamera = new T.PerspectiveCamera(64, 1, 0.05, 1200);
+  const mapCamera = new T.PerspectiveCamera(43, 1, 0.15, 1600);
+  const orthoCamera = new T.OrthographicCamera(-1, 1, 1, -1, 0.1, 1600);
   const orbit = new OrbitControls(mapCamera, canvas);
   orbit.enableDamping = true;
   orbit.maxPolarAngle = Math.PI * 0.48;
@@ -122,11 +137,20 @@ async function initialize() {
   orbit.enabled = false;
   orbit.target.copy(siteCenter).setY(0);
 
+  const orthoOrbit = new OrbitControls(orthoCamera, canvas);
+  orthoOrbit.enableDamping = true;
+  orthoOrbit.maxPolarAngle = Math.PI * 0.47;
+  orthoOrbit.minZoom = 0.45;
+  orthoOrbit.maxZoom = 6;
+  orthoOrbit.enabled = false;
+  orthoOrbit.target.copy(siteCenter).setY(0);
+
   let mode = 'ready';
   let begun = false;
   let grounded = true;
   let verticalSpeed = 0;
   let fitMap = true;
+  let fitOrtho = true;
   let wasLocked = false;
   let lookPointer = null;
   let lastTime = 0;
@@ -159,11 +183,17 @@ async function initialize() {
   function resize() {
     const width = Math.max(1, viewport.clientWidth);
     const height = Math.max(1, viewport.clientHeight);
+    const aspect = width / height;
     renderer.setSize(width, height, false);
     for (const camera of [walkCamera, mapCamera]) {
-      camera.aspect = width / height;
+      camera.aspect = aspect;
       camera.updateProjectionMatrix();
     }
+    const halfH = sphere.radius * 0.85;
+    const halfW = halfH * aspect;
+    Object.assign(orthoCamera, { left: -halfW, right: halfW, top: halfH, bottom: -halfH });
+    orthoCamera.updateProjectionMatrix();
+
     if (fitMap) {
       const vertical = T.MathUtils.degToRad(mapCamera.fov / 2);
       const horizontal = Math.atan(Math.tan(vertical) * mapCamera.aspect);
@@ -171,25 +201,68 @@ async function initialize() {
       mapCamera.position.copy(orbit.target).addScaledVector(new T.Vector3(-.70, 1.0, .75).normalize(), distance);
       orbit.update();
     }
+    if (fitOrtho) {
+      orthoCamera.position.copy(orthoOrbit.target).addScaledVector(new T.Vector3(-.70, 1.0, .75).normalize(), 240);
+      orthoOrbit.update();
+    }
   }
 
+  const tour = createTourSystem({
+    THREE: T,
+    camera: mapCamera,
+    controls: orbit,
+    onStopChange(stop, idx, total) {
+      tourTitle.textContent = stop.title;
+      tourBadge.textContent = `${idx + 1} / ${total}`;
+      tourDesc.textContent = stop.desc;
+      for (const [i, dot] of [...tourDots.children].entries()) {
+        dot.setAttribute('aria-current', String(i === idx));
+      }
+    }
+  });
+
+  tour.stops.forEach((stop, idx) => {
+    const dot = document.createElement('button');
+    dot.type = 'button';
+    dot.setAttribute('aria-label', stop.title);
+    dot.addEventListener('click', () => {
+      fitMap = false;
+      tour.goTo(idx);
+    });
+    tourDots.append(dot);
+  });
+
   function setMode(next) {
+    if (mode === 'tour' && next !== 'tour') tour.stop();
     mode = next;
     document.body.dataset.mode = mode;
     pressed.clear();
-    orbit.enabled = mode === 'map';
-    scene.fog = mode === 'map' ? null : walkFog;
-    panel.hidden = mode === 'walk' || mode === 'map';
+    const isOrbit = mode === 'map' || mode === 'tour';
+    const isOrtho = mode === 'ortho';
+    orbit.enabled = isOrbit;
+    orthoOrbit.enabled = isOrtho;
+    scene.fog = (isOrbit || isOrtho) ? null : lighting.getFog();
+    panel.hidden = mode !== 'ready';
+    tourCard.hidden = mode !== 'tour';
+    if (mode !== 'walk') interactHint.hidden = true;
     mapHud.dataset.obscured = String(!panel.hidden);
-    walkMode.setAttribute('aria-pressed', String(mode !== 'map'));
+    walkMode.setAttribute('aria-pressed', String(mode === 'walk' || mode === 'ready'));
     mapMode.setAttribute('aria-pressed', String(mode === 'map'));
+    orthoMode.setAttribute('aria-pressed', String(mode === 'ortho'));
+    tourMode.setAttribute('aria-pressed', String(mode === 'tour'));
     aim.hidden = mode !== 'walk';
-    legend.hidden = mode !== 'walk' && mode !== 'map';
+    legend.hidden = mode === 'ready';
     legend.dataset.kind = mode;
     touch.hidden = mode !== 'walk' || !coarse;
-    legend.innerHTML = mode === 'map'
-      ? '<span>Seret · Putar</span><span>Gulir · Zum</span><span><kbd>M</kbd> Kembali</span>'
-      : '<span><kbd>WASD</kbd> Jalan</span><span>Mouse · Lihat</span><span><kbd>Shift</kbd> Lari</span><span><kbd>Esc</kbd> Jeda</span>';
+    if (isOrtho) {
+      legend.innerHTML = '<span>Seret · Putar</span><span>Gulir · Zum</span><span><kbd>L</kbd> Cahaya</span><span><kbd>O</kbd> Kembali</span>';
+    } else if (mode === 'tour') {
+      legend.innerHTML = '<span><kbd>←</kbd><kbd>→</kbd> Pindah titik</span><span>Seret · Lihat</span><span><kbd>L</kbd> Cahaya</span><span><kbd>T</kbd> Tutup</span>';
+    } else if (mode === 'map') {
+      legend.innerHTML = '<span>Seret · Putar</span><span>Gulir · Zum</span><span><kbd>L</kbd> Cahaya</span><span><kbd>M</kbd> Kembali</span>';
+    } else {
+      legend.innerHTML = '<span><kbd>WASD</kbd> Jalan</span><span>Mouse · Lihat</span><span><kbd>Shift</kbd> Lari</span><span><kbd>F</kbd> Interaksi</span><span><kbd>L</kbd> Cahaya</span><span><kbd>Esc</kbd> Jeda</span>';
+    }
     if (mode === 'ready') {
       panelTitle.textContent = begun ? 'Jelajah dijeda' : 'Jelajahi stadion';
       panelText.textContent = coarse
@@ -207,6 +280,23 @@ async function initialize() {
     const next = mode === 'map' ? 'ready' : 'map';
     setMode(next);
     unlock();
+  }
+
+  function openOrtho() {
+    const next = mode === 'ortho' ? 'ready' : 'ortho';
+    setMode(next);
+    unlock();
+  }
+
+  function openTour() {
+    if (mode === 'tour') {
+      setMode('ready');
+      return;
+    }
+    fitMap = false;
+    setMode('tour');
+    unlock();
+    tour.start(tour.index);
   }
 
   function startWalk() {
@@ -361,11 +451,69 @@ async function initialize() {
     ink.restore();
   }
 
+  function formatClock(hours) {
+    const h = Math.floor(hours) % 24;
+    const m = Math.round((hours - Math.floor(hours)) * 60) % 60;
+    return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+  }
+
+  function syncTimeUI(hours) {
+    timeLabel.textContent = formatClock(hours);
+    timeSlider.value = String(hours);
+    for (const btn of presetButtons) {
+      btn.setAttribute('aria-pressed', String(Math.abs(Number(btn.dataset.time) - hours) < 0.15));
+    }
+  }
+
+  function toggleLightPanel(force) {
+    const open = force !== undefined ? force : lightPanel.hidden;
+    lightPanel.hidden = !open;
+    lightToggle.setAttribute('aria-expanded', String(open));
+    if (open && mode === 'walk') unlock();
+  }
+
+  lightToggle.addEventListener('click', () => toggleLightPanel());
+  lightPanel.addEventListener('pointerdown', event => event.stopPropagation());
+  for (const btn of presetButtons) {
+    btn.addEventListener('click', () => {
+      const h = Number(btn.dataset.time);
+      lighting.setTime(h);
+      syncTimeUI(h);
+    });
+  }
+  timeSlider.addEventListener('input', event => {
+    const h = Number(event.target.value);
+    lighting.setTime(h);
+    syncTimeUI(h);
+  });
+  autoCycle.addEventListener('change', event => {
+    lighting.setAutoCycle(event.target.checked);
+  });
+  sunSlider.addEventListener('input', event => {
+    const v = Number(event.target.value);
+    lighting.setSunMultiplier(v);
+    sunVal.textContent = `${v.toFixed(2).replace(/\.00$/, '.0')}×`;
+  });
+  floodMode.addEventListener('change', event => {
+    lighting.setFloodlights(event.target.value);
+  });
+  shadowToggle.addEventListener('change', event => {
+    lighting.setShadows(event.target.checked);
+  });
+
   $('start').addEventListener('click', startWalk);
   walkMode.addEventListener('click', startWalk);
   mapMode.addEventListener('click', openMap);
+  orthoMode.addEventListener('click', openOrtho);
+  tourMode.addEventListener('click', openTour);
+  tourCard.addEventListener('pointerdown', event => event.stopPropagation());
+  tourPrev.addEventListener('click', () => { fitMap = false; tour.prev(); });
+  tourNext.addEventListener('click', () => { fitMap = false; tour.next(); });
+  tourClose.addEventListener('click', () => setMode('ready'));
+  tourAuto.addEventListener('change', event => tour.setAutoPlay(event.target.checked));
   $('spawn').addEventListener('change', event => resetSpawn(event.target.value));
   orbit.addEventListener('start', () => { fitMap = false; });
+  orthoOrbit.addEventListener('start', () => { fitOrtho = false; });
   document.addEventListener('pointerlockchange', () => {
     const locked = document.pointerLockElement === canvas;
     if (wasLocked && !locked && mode === 'walk') setMode('ready');
@@ -400,9 +548,20 @@ async function initialize() {
   }
   const keys = new Set(['KeyW','KeyA','KeyS','KeyD','KeyQ','KeyE','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','ShiftLeft','ShiftRight']);
   window.addEventListener('keydown', event => {
-    if (event.target.matches?.('select,input')) return;
+    if (event.target.matches?.('select,input,button')) return;
     if (event.code === 'KeyM' && !event.repeat) openMap();
+    if (event.code === 'KeyO' && !event.repeat) openOrtho();
+    if (event.code === 'KeyT' && !event.repeat) openTour();
+    if (event.code === 'KeyL' && !event.repeat) toggleLightPanel();
     if (event.code === 'KeyR' && !event.repeat) resetSpawn($('spawn').value);
+    if (event.code === 'KeyF' && !event.repeat && mode === 'walk') {
+      walkCamera.getWorldDirection(forward);
+      interactions.triggerNearest(capsule.start, forward);
+    }
+    if (mode === 'tour' && !event.repeat) {
+      if (event.code === 'ArrowRight') { fitMap = false; tour.next(); }
+      if (event.code === 'ArrowLeft') { fitMap = false; tour.prev(); }
+    }
     if (event.code === 'Escape' && mode === 'walk' && document.pointerLockElement !== canvas) setMode('ready');
     if (mode === 'walk' && keys.has(event.code)) {
       pressed.add(event.code);
@@ -419,19 +578,35 @@ async function initialize() {
   startOptions.hidden = false;
   walkMode.disabled = false;
   mapMode.disabled = false;
+  orthoMode.disabled = false;
+  tourMode.disabled = false;
+  lightToggle.disabled = false;
+  syncTimeUI(lighting.state.time);
   setMode('ready');
 
   let miniTime = 0;
   renderer.setAnimationLoop(time => {
     const delta = Math.min(Math.max(0, (time - (lastTime || time)) / 1000), .05);
     lastTime = time;
+    if (delta > 0) {
+      const nextTime = lighting.update(delta);
+      if (lighting.state.autoCycle) syncTimeUI(nextTime);
+      environment.update(delta, lighting.state.time);
+      interactions.update(delta, capsule.start, mode === 'walk');
+    }
     if (mode === 'walk' && delta > 0) {
       const substeps = Math.ceil(delta / (1 / 120));
       for (let i = 0; i < substeps; i++) movePlayer(delta / substeps);
+      const prompt = interactions.getNearestPrompt(capsule.start);
+      interactHint.textContent = prompt;
+      interactHint.hidden = !prompt;
     }
-    if (mode === 'map') orbit.update();
+    if (mode === 'tour' && delta > 0) tour.update(delta);
+    if (mode === 'map' || mode === 'tour') orbit.update();
+    if (mode === 'ortho') orthoOrbit.update();
     if (time - miniTime > 55) { drawMap(); miniTime = time; }
-    renderer.render(scene, mode === 'map' ? mapCamera : walkCamera);
+    const activeCamera = mode === 'ortho' ? orthoCamera : (mode === 'map' || mode === 'tour') ? mapCamera : walkCamera;
+    renderer.render(scene, activeCamera);
   });
 }
 
