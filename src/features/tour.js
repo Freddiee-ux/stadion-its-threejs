@@ -4,6 +4,13 @@
  */
 export const TOUR_STOPS = [
   {
+    id: 'panorama',
+    title: 'Panorama Keseluruhan Stadion',
+    desc: 'Tampak keseluruhan kawasan Stadion ITS beserta lintasan lari tanah merah, kanstin pembatas, dan sabuk pepohonan rindang kampus.',
+    pos: [-95, 68, 130],
+    target: [-1.8, 2, 48]
+  },
+  {
     id: 'tribun',
     title: 'Fasad & Tribun Utama',
     desc: 'Bangunan utama Stadion ITS dengan 5 modul atap limas berulang, pilar beton cat hijau toska, tangga kembar depan, dan railing biru muda.',
@@ -12,10 +19,45 @@ export const TOUR_STOPS = [
   },
   {
     id: 'papan-nama',
-    title: 'Papan Nama & Lobi Tengah',
-    desc: 'Papan nama kuning "STADION ITS" berlogo ITS yang tergantung di atas ruang tengah, dilengkapi lantai keramik hijau mengilap dan pintu kaca lobi.',
-    pos: [0, 5.8, 12.5],
-    target: [0, 5.2, 1.5]
+    title: 'Papan Nama',
+    desc: 'Papan nama kuning "STADION ITS" berlogo ITS yang tergantung di bagian atas fasad tribun.',
+    pos: [0, 7.8, 14],
+    target: [0, 9.14, 4.5]
+  },
+  {
+    id: 'lapangan',
+    title: 'Lapangan 102 × 70 m',
+    desc: 'Lapangan sepak bola berumput alami lengkap dengan marka garis putih yang rapi.',
+    pos: [-18, 14, 88],
+    target: [-1.8, 0.5, 62]
+  },
+  {
+    id: 'bola',
+    title: 'Bola Sepak',
+    desc: 'Bola sepak bermotif pentagon hitam-putih yang diletakkan di dekat titik tengah lapangan.',
+    pos: [-1.85, 1.1, 64.6],
+    target: [-1.85, 0.12, 62.2]
+  },
+  {
+    id: 'bendera-sudut',
+    title: 'Bendera Sudut',
+    desc: 'Bendera sudut berkibar dengan shader angin (GLSL) di salah satu pojok lapangan.',
+    pos: [-48.5, 3, 31.5],
+    target: [-52.8, 1.4, 27.2]
+  },
+  {
+    id: 'gawang-lapangan',
+    title: 'Gawang di Lapangan',
+    desc: 'Gawang utama berukuran 7,32 × 2,44 m lengkap dengan jaring, di sisi barat lapangan.',
+    pos: [-44, 3.2, 70],
+    target: [-53.9, 1.2, 62.2]
+  },
+  {
+    id: 'gawang-latihan',
+    title: 'Gawang Cadangan',
+    desc: 'Gawang kecil portabel berrangka putih dengan jaring, dipakai untuk latihan di tepi lapangan.',
+    pos: [10, 3.2, 26],
+    target: [14.5, 0.9, 19]
   },
   {
     id: 'dugout',
@@ -25,25 +67,18 @@ export const TOUR_STOPS = [
     target: [-30, 1.4, 15.5]
   },
   {
-    id: 'lapangan',
-    title: 'Lapangan 102 × 70 m & Gawang',
-    desc: 'Lapangan sepak bola berumput alami lengkap dengan marka garis, gawang berjaring, bendera sudut berkibar (GLSL), dan bola sepak di titik tengah.',
-    pos: [-18, 14, 88],
-    target: [-1.8, 0.5, 62]
-  },
-  {
-    id: 'tower-its',
-    title: 'Podium Seberang & Tower ITS',
+    id: 'papan-skor',
+    title: 'Podium & Papan Skor',
     desc: 'Podium papan skor bertiang bendera Merah Putih di sisi timur lapangan, berlatar deretan pohon cemara.',
-    pos: [2, 8.5, 66],
-    target: [10, 16, 145]
+    pos: [-1.8, 5.5, 93],
+    target: [-1.8, 3, 105.6]
   },
   {
-    id: 'panorama',
-    title: 'Panorama Keseluruhan Stadion',
-    desc: 'Tampak keseluruhan kawasan Stadion ITS beserta lintasan lari tanah merah, kanstin pembatas, dan sabuk pepohonan rindang kampus.',
-    pos: [-95, 68, 130],
-    target: [-1.8, 2, 48]
+    id: 'tempat-sampah',
+    title: 'Tempat Sampah Tribun',
+    desc: 'Tempat sampah berwarna kuning di depan tribun untuk sampah pengunjung.',
+    pos: [-12, 2.4, 13],
+    target: [-18.6, 0.6, 6.2]
   }
 ];
 

@@ -549,7 +549,10 @@ async function initialize() {
   }
   const keys = new Set(['KeyW','KeyA','KeyS','KeyD','KeyQ','KeyE','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','ShiftLeft','ShiftRight']);
   window.addEventListener('keydown', event => {
-    if (event.target.matches?.('select,input,button')) return;
+    // Panah kiri/kanan tetap berfungsi di tur walau fokus ada di tombol/checkbox (bukan select/slider)
+    const tourArrow = mode === 'tour' && (event.code === 'ArrowRight' || event.code === 'ArrowLeft')
+      && !event.target.matches?.('select,input:not([type=checkbox])');
+    if (event.target.matches?.('select,input,button') && !tourArrow) return;
     if (event.code === 'KeyM' && !event.repeat) openMap();
     if (event.code === 'KeyO' && !event.repeat) openOrtho();
     if (event.code === 'KeyT' && !event.repeat) openTour();
@@ -560,8 +563,8 @@ async function initialize() {
       interactions.triggerNearest(capsule.start, forward);
     }
     if (mode === 'tour' && !event.repeat) {
-      if (event.code === 'ArrowRight') { fitMap = false; tour.next(); }
-      if (event.code === 'ArrowLeft') { fitMap = false; tour.prev(); }
+      if (event.code === 'ArrowRight') { event.preventDefault(); fitMap = false; tour.next(); }
+      if (event.code === 'ArrowLeft') { event.preventDefault(); fitMap = false; tour.prev(); }
     }
     if (event.code === 'Escape' && mode === 'walk' && document.pointerLockElement !== canvas) setMode('ready');
     if (mode === 'walk' && keys.has(event.code)) {
