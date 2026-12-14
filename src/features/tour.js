@@ -34,7 +34,7 @@ export const TOUR_STOPS = [
   {
     id: 'tower-its',
     title: 'Podium Seberang & Tower ITS',
-    desc: 'Podium papan skor bertiang bendera Merah Putih di sisi timur lapangan, berlatar deretan pohon cemara dan gedung Tower ITS.',
+    desc: 'Podium papan skor bertiang bendera Merah Putih di sisi timur lapangan, berlatar deretan pohon cemara.',
     pos: [2, 8.5, 66],
     target: [10, 16, 145]
   },

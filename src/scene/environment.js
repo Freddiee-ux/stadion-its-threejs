@@ -2,7 +2,6 @@
  * Lingkungan sekitar Stadion ITS berdasarkan foto dokumentasi asli:
  * - Hamparan tanah dasar luar stadion
  * - Hutan/pepohonan sekeliling lintasan (InstancedMesh: Trembesi, Cemara, Flamboyan, semak)
- * - Landmark Tower ITS & gedung kampus abu-abu di sisi seberang
  * - Podium / papan skor di sisi seberang lapangan
  * - Detail lapangan & tribun: jalur paving blok, 4 bendera sudut (GLSL wind shader),
  *   2 gawang latihan portabel, tempat sampah tribun, dan bola sepak
@@ -388,113 +387,6 @@ export function createEnvironment({ THREE, scene }) {
   });
   group.add(shrubInst);
 
-  // --- 3. Landmark Sisi Seberang: Tower ITS & Gedung Abu-Abu ---
-  const landmarks = new THREE.Group();
-  landmarks.name = 'LandmarkKampusITS';
-
-  // 3a. Tower ITS (X=26, Z=168, menghadap -Z ke arah stadion)
-  const tower = new THREE.Group();
-  tower.name = 'TowerITS';
-  tower.position.set(26, 0, 168);
-
-  const precastMat = trackMat(new THREE.MeshStandardMaterial({ color: 0xe4e7ea, roughness: 0.78, metalness: 0.05 }));
-  const finMat = trackMat(new THREE.MeshStandardMaterial({ color: 0xcbd2d8, roughness: 0.72, metalness: 0.08 }));
-  const towerGlassMat = trackMat(new THREE.MeshStandardMaterial({
-    color: 0x4c6b82,
-    roughness: 0.14,
-    metalness: 0.35,
-    emissive: 0xffe4a8,
-    emissiveIntensity: 0
-  }));
-  const friezeMat = trackMat(new THREE.MeshStandardMaterial({ color: 0x353f49, roughness: 0.65, metalness: 0.2 }));
-
-  const mainShaft = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(19, 44, 14)), precastMat);
-  mainShaft.position.y = 22;
-  mainShaft.castShadow = mainShaft.receiveShadow = true;
-  tower.add(mainShaft);
-
-  // Strip kaca vertikal di tengah fasad (-Z & +Z)
-  const glassStrip = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(3.4, 41.5, 14.25)), towerGlassMat);
-  glassStrip.position.y = 21.2;
-  tower.add(glassStrip);
-
-  // Sirip lantai horizontal (10 tingkat) di sisi kiri/kanan fasad
-  for (let floor = 1; floor <= 10; floor++) {
-    const y = 3.8 + floor * 3.7;
-    const band = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(20.4, 0.42, 14.6)), finMat);
-    band.position.y = y;
-    tower.add(band);
-
-    // Pita jendela gelap per lantai di kiri & kanan strip tengah
-    for (const sx of [-5.8, 5.8]) {
-      const win = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(6.4, 1.35, 14.15)), towerGlassMat);
-      win.position.set(sx, y - 1.5, 0);
-      tower.add(win);
-    }
-  }
-
-  // Mahkota gelap & papan tulisan "TOWER ITS"
-  const topFrieze = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(19.6, 3.2, 14.6)), friezeMat);
-  topFrieze.position.y = 43.2;
-  tower.add(topFrieze);
-
-  const roofSlab = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(23, 1.1, 17)), friezeMat);
-  roofSlab.position.y = 45.35;
-  roofSlab.castShadow = true;
-  tower.add(roofSlab);
-
-  const towerSignTex = makeCanvasTex(512, 96, (g, w, h) => {
-    g.fillStyle = '#353f49';
-    g.fillRect(0, 0, w, h);
-    // Logo gerigi sederhana
-    g.strokeStyle = '#6ec1e4';
-    g.lineWidth = 4;
-    g.beginPath();
-    g.arc(92, 48, 22, 0, Math.PI * 2);
-    g.stroke();
-    g.fillStyle = '#f2c94c';
-    g.beginPath();
-    g.arc(92, 48, 10, 0, Math.PI * 2);
-    g.fill();
-    g.fillStyle = '#f4f7fa';
-    g.font = 'bold 46px system-ui, sans-serif';
-    g.textBaseline = 'middle';
-    g.fillText('TOWER ITS', 136, 50);
-  });
-  const towerSign = new THREE.Mesh(
-    trackGeo(new THREE.PlaneGeometry(14.5, 2.6)),
-    trackMat(new THREE.MeshStandardMaterial({ map: towerSignTex, roughness: 0.5 }))
-  );
-  towerSign.position.set(0, 43.2, -7.35);
-  towerSign.rotation.y = Math.PI; // menghadap -Z (ke arah stadion)
-  tower.add(towerSign);
-  landmarks.add(tower);
-
-  // 3b. Gedung Kampus Abu-Abu di sebelah kanan Tower ITS (IMG_152953)
-  const adjBuilding = new THREE.Group();
-  adjBuilding.position.set(3.5, 0, 184);
-  const adjWinTex = makeCanvasTex(256, 256, (g, w, h) => {
-    g.fillStyle = '#9aa1a8';
-    g.fillRect(0, 0, w, h);
-    for (let r = 0; r < 8; r++) {
-      for (let c = 0; c < 6; c++) {
-        g.fillStyle = '#4e5b68';
-        g.fillRect(14 + c * 40, 12 + r * 30, 24, 16);
-      }
-    }
-  });
-  const adjBody = new THREE.Mesh(
-    trackGeo(new THREE.BoxGeometry(12.5, 28, 11)),
-    trackMat(new THREE.MeshStandardMaterial({ map: adjWinTex, roughness: 0.78 }))
-  );
-  adjBody.position.y = 14;
-  adjBody.castShadow = adjBody.receiveShadow = true;
-  const adjTop = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(5.5, 2.6, 5)), friezeMat);
-  adjTop.position.set(1.5, 29.3, 0);
-  adjBuilding.add(adjBody, adjTop);
-  landmarks.add(adjBuilding);
-  group.add(landmarks);
-
   // --- 4. Podium / Papan Skor Sisi Seberang Lapangan ---
   const scoreboard = new THREE.Group();
   scoreboard.name = 'PodiumPapanSkor';
@@ -749,9 +641,6 @@ export function createEnvironment({ THREE, scene }) {
     if (dt > 0) {
       flagUniforms.uTime.value += dt;
     }
-    // Nyalakan pendaran jendela Tower ITS secara halus saat senja/malam
-    const nightGlow = timeHours >= 17.5 || timeHours < 5.5 ? 0.55 : 0;
-    towerGlassMat.emissiveIntensity = nightGlow;
   }
 
   function dispose() {
