@@ -43,6 +43,7 @@ const touch = $('touch');
 const coarse = matchMedia('(pointer: coarse)').matches;
 const spawnPoints = {
   front: { feet: [0, 0, 22], target: [0, 3.4, 0] },
+  stand: { feet: [0, 5.8, -2.4], target: [0, 2.5, 60] },
   field: { feet: [-13, 0, 59], target: [0, 3.9, 0] },
   rear: { feet: [0, 0, -20], target: [0, 2.1, -7] }
 };
