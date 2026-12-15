@@ -14,7 +14,6 @@ const startOptions = $('startOptions');
 const notice = $('notice');
 const walkMode = $('walkMode');
 const mapMode = $('mapMode');
-const orthoMode = $('orthoMode');
 const tourMode = $('tourMode');
 const tourCard = $('tourCard');
 const tourTitle = $('tourTitle');
@@ -129,7 +128,6 @@ async function initialize() {
   const sphere = site.getBoundingSphere(new T.Sphere());
   const walkCamera = new T.PerspectiveCamera(64, 1, 0.05, 1200);
   const mapCamera = new T.PerspectiveCamera(43, 1, 0.15, 1600);
-  const orthoCamera = new T.OrthographicCamera(-1, 1, 1, -1, 0.1, 1600);
   const orbit = new OrbitControls(mapCamera, canvas);
   orbit.enableDamping = true;
   orbit.maxPolarAngle = Math.PI * 0.48;
@@ -138,20 +136,12 @@ async function initialize() {
   orbit.enabled = false;
   orbit.target.copy(siteCenter).setY(0);
 
-  const orthoOrbit = new OrbitControls(orthoCamera, canvas);
-  orthoOrbit.enableDamping = true;
-  orthoOrbit.maxPolarAngle = Math.PI * 0.47;
-  orthoOrbit.minZoom = 0.45;
-  orthoOrbit.maxZoom = 6;
-  orthoOrbit.enabled = false;
-  orthoOrbit.target.copy(siteCenter).setY(0);
 
   let mode = 'ready';
   let begun = false;
   let grounded = true;
   let verticalSpeed = 0;
   let fitMap = true;
-  let fitOrtho = true;
   let wasLocked = false;
   let lookPointer = null;
   let lastTime = 0;
@@ -190,21 +180,12 @@ async function initialize() {
       camera.aspect = aspect;
       camera.updateProjectionMatrix();
     }
-    const halfH = sphere.radius * 0.85;
-    const halfW = halfH * aspect;
-    Object.assign(orthoCamera, { left: -halfW, right: halfW, top: halfH, bottom: -halfH });
-    orthoCamera.updateProjectionMatrix();
-
     if (fitMap) {
       const vertical = T.MathUtils.degToRad(mapCamera.fov / 2);
       const horizontal = Math.atan(Math.tan(vertical) * mapCamera.aspect);
       const distance = 1.04 * sphere.radius / Math.sin(Math.min(vertical, horizontal));
       mapCamera.position.copy(orbit.target).addScaledVector(new T.Vector3(-.70, 1.0, .75).normalize(), distance);
       orbit.update();
-    }
-    if (fitOrtho) {
-      orthoCamera.position.copy(orthoOrbit.target).addScaledVector(new T.Vector3(-.70, 1.0, .75).normalize(), 240);
-      orthoOrbit.update();
     }
   }
 
@@ -239,25 +220,20 @@ async function initialize() {
     document.body.dataset.mode = mode;
     pressed.clear();
     const isOrbit = mode === 'map' || mode === 'tour';
-    const isOrtho = mode === 'ortho';
     orbit.enabled = isOrbit;
-    orthoOrbit.enabled = isOrtho;
-    scene.fog = (isOrbit || isOrtho) ? null : lighting.getFog();
+    scene.fog = isOrbit ? null : lighting.getFog();
     panel.hidden = mode !== 'ready';
     tourCard.hidden = mode !== 'tour';
     if (mode !== 'walk') interactHint.hidden = true;
     mapHud.dataset.obscured = String(!panel.hidden);
     walkMode.setAttribute('aria-pressed', String(mode === 'walk' || mode === 'ready'));
     mapMode.setAttribute('aria-pressed', String(mode === 'map'));
-    orthoMode.setAttribute('aria-pressed', String(mode === 'ortho'));
     tourMode.setAttribute('aria-pressed', String(mode === 'tour'));
     aim.hidden = mode !== 'walk';
     legend.hidden = mode === 'ready';
     legend.dataset.kind = mode;
     touch.hidden = mode !== 'walk' || !coarse;
-    if (isOrtho) {
-      legend.innerHTML = '<span>Seret · Putar</span><span>Gulir · Zum</span><span><kbd>L</kbd> Cahaya</span><span><kbd>O</kbd> Kembali</span>';
-    } else if (mode === 'tour') {
+    if (mode === 'tour') {
       legend.innerHTML = '<span><kbd>←</kbd><kbd>→</kbd> Pindah titik</span><span>Seret · Lihat</span><span><kbd>L</kbd> Cahaya</span><span><kbd>T</kbd> Tutup</span>';
     } else if (mode === 'map') {
       legend.innerHTML = '<span>Seret · Putar</span><span>Gulir · Zum</span><span><kbd>L</kbd> Cahaya</span><span><kbd>M</kbd> Kembali</span>';
@@ -279,12 +255,6 @@ async function initialize() {
 
   function openMap() {
     const next = mode === 'map' ? 'ready' : 'map';
-    setMode(next);
-    unlock();
-  }
-
-  function openOrtho() {
-    const next = mode === 'ortho' ? 'ready' : 'ortho';
     setMode(next);
     unlock();
   }
@@ -505,7 +475,6 @@ async function initialize() {
   $('start').addEventListener('click', startWalk);
   walkMode.addEventListener('click', startWalk);
   mapMode.addEventListener('click', openMap);
-  orthoMode.addEventListener('click', openOrtho);
   tourMode.addEventListener('click', openTour);
   tourCard.addEventListener('pointerdown', event => event.stopPropagation());
   tourPrev.addEventListener('click', () => { fitMap = false; tour.prev(); });
@@ -514,7 +483,6 @@ async function initialize() {
   tourAuto.addEventListener('change', event => tour.setAutoPlay(event.target.checked));
   $('spawn').addEventListener('change', event => resetSpawn(event.target.value));
   orbit.addEventListener('start', () => { fitMap = false; });
-  orthoOrbit.addEventListener('start', () => { fitOrtho = false; });
   document.addEventListener('pointerlockchange', () => {
     const locked = document.pointerLockElement === canvas;
     if (wasLocked && !locked && mode === 'walk') setMode('ready');
@@ -554,7 +522,6 @@ async function initialize() {
       && !event.target.matches?.('select,input:not([type=checkbox])');
     if (event.target.matches?.('select,input,button') && !tourArrow) return;
     if (event.code === 'KeyM' && !event.repeat) openMap();
-    if (event.code === 'KeyO' && !event.repeat) openOrtho();
     if (event.code === 'KeyT' && !event.repeat) openTour();
     if (event.code === 'KeyL' && !event.repeat) toggleLightPanel();
     if (event.code === 'KeyR' && !event.repeat) resetSpawn($('spawn').value);
@@ -582,7 +549,6 @@ async function initialize() {
   startOptions.hidden = false;
   walkMode.disabled = false;
   mapMode.disabled = false;
-  orthoMode.disabled = false;
   tourMode.disabled = false;
   lightToggle.disabled = false;
   syncTimeUI(lighting.state.time);
@@ -607,9 +573,8 @@ async function initialize() {
     }
     if (mode === 'tour' && delta > 0) tour.update(delta);
     if (mode === 'map' || mode === 'tour') orbit.update();
-    if (mode === 'ortho') orthoOrbit.update();
     if (time - miniTime > 55) { drawMap(); miniTime = time; }
-    const activeCamera = mode === 'ortho' ? orthoCamera : (mode === 'map' || mode === 'tour') ? mapCamera : walkCamera;
+    const activeCamera = (mode === 'map' || mode === 'tour') ? mapCamera : walkCamera;
     renderer.render(scene, activeCamera);
   });
 }

@@ -6,6 +6,7 @@ import { addPaving } from './environment/paving.js';
 import { addTrainingGoals } from './environment/training-goals.js';
 import { addBins } from './environment/bins.js';
 import { addBall } from './environment/ball.js';
+import { addFlags } from './environment/flags.js';
 
 export function createEnvironment({ THREE, scene, model }) {
   const group = new THREE.Group();
@@ -20,6 +21,7 @@ export function createEnvironment({ THREE, scene, model }) {
   addTrainingGoals(context);
   addBins(context);
   addBall(context);
+  const updateFlags = addFlags(context);
   scene.add(group);
 
   function dispose() {
@@ -27,5 +29,5 @@ export function createEnvironment({ THREE, scene, model }) {
     resources.dispose();
   }
 
-  return { group, update: () => {}, dispose };
+  return { group, update: updateFlags, dispose };
 }
