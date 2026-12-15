@@ -89,7 +89,7 @@ async function initialize() {
   model.updateWorldMatrix(true, true);
 
   const lighting = createLightingSystem({ THREE: T, renderer, scene, model });
-  const environment = createEnvironment({ THREE: T, scene });
+  const environment = createEnvironment({ THREE: T, scene, model });
   const interactions = createInteractionSystem({ THREE: T, model, environment, showNotice });
 
   const collider = new T.Group();

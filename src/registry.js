@@ -1,4 +1,5 @@
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { removeFlagpoles } from './assets/removeFlagpoles.js';
 
 const loader = new GLTFLoader();
 const definitions = [
@@ -17,6 +18,7 @@ export const ASSETS = definitions.map(([id, label, group, instances]) => {
     id, file, url, label, group, instances,
     async create() {
       const { scene } = await loader.loadAsync(url);
+      if (id === 'tribun-blender') removeFlagpoles(scene);
       return scene;
     }
   };
