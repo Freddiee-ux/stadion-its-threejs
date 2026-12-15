@@ -332,12 +332,12 @@ export function createEnvironment({ THREE, scene }) {
   });
   group.add(coniferTrunk, coniferTier1, coniferTier2, coniferTier3);
 
-  // 2c. Pohon Flamboyan (bunga merah-oranye di samping kanan tribun, sesuai WA_155128b)
+  // 2c. Pohon di samping kanan tribun dengan tajuk hijau
   const flamboyantGroup = new THREE.Group();
   flamboyantGroup.name = 'PohonFlamboyan';
   const flameLeafMat = trackMat(new THREE.MeshStandardMaterial({ map: foliageTex, color: 0x3a6a2a, roughness: 0.88 }));
-  const flameBloomMat = trackMat(new THREE.MeshStandardMaterial({ map: foliageTex, color: 0xd04724, roughness: 0.82 }));
-  const flameOrangeMat = trackMat(new THREE.MeshStandardMaterial({ map: foliageTex, color: 0xe0642c, roughness: 0.82 }));
+  const flameBloomMat = trackMat(new THREE.MeshStandardMaterial({ map: foliageTex, color: 0x35642b, roughness: 0.88 }));
+  const flameOrangeMat = trackMat(new THREE.MeshStandardMaterial({ map: foliageTex, color: 0x457532, roughness: 0.88 }));
 
   for (const [fx, fz, fs] of [[-26.5, 1.8, 1.15], [-31.0, -5.5, 1.0]]) {
     const tree = new THREE.Group();
