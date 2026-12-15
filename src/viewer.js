@@ -38,6 +38,7 @@ const grid = new THREE.GridHelper(1, 20, 0x7f8ea8, 0x4a5568);
 scene.add(floor, grid);
 
 let pivot = null, current = null, loadRequest = 0, readyRequest = 0;
+let rotateAroundTarget = false;
 const info = document.getElementById('info');
 const state = { aset: params.get('asset') || ASSETS[0].id, wireframe: false, autoRotate: !CAPTURE, grid: true };
 
@@ -69,6 +70,12 @@ async function loadAsset(id) {
   // Normalisasi: tengah alas aset dipindah ke titik (0,0,0)
   const box = new THREE.Box3().setFromObject(obj);
   const center = box.getCenter(new THREE.Vector3());
+  const previewBox = new THREE.Box3();
+  if (def.id === 'gawang' || def.id === 'dugout') {
+    for (const part of obj.children) {
+      if (part.name.includes('selatan')) previewBox.expandByObject(part);
+    }
+  }
   obj.position.x -= center.x; obj.position.z -= center.z; obj.position.y -= box.min.y;
   scene.add(pivot);
 
@@ -79,10 +86,15 @@ async function loadAsset(id) {
   // Jarak kamera agar seluruh bounding box masuk frame (cek arah vertikal & horizontal)
   const vf = THREE.MathUtils.degToRad(camera.fov) / 2;
   const hf = Math.atan(Math.tan(vf) * camera.aspect);
-  const horiz = Math.hypot(size.x, size.z) * 0.5, vert = Math.max(size.y, horiz * 0.6) * 0.5;
-  const dist = Math.max(vert / Math.tan(vf), horiz / Math.tan(hf)) * 1.25 + horiz * 0.35;
-  const dir = new THREE.Vector3(0.75, 0.5, 1).normalize();
-  controls.target.set(0, size.y * 0.42, 0);
+  rotateAroundTarget = !previewBox.isEmpty();
+  const frame = rotateAroundTarget ? previewBox : box;
+  const frameSize = frame.getSize(new THREE.Vector3());
+  const frameCenter = frame.getCenter(new THREE.Vector3()).sub(center);
+  const horiz = Math.hypot(frameSize.x, frameSize.z) * 0.5, vert = Math.max(frameSize.y, horiz * 0.6) * 0.5;
+  const margin = rotateAroundTarget ? 1.4 : 1.25;
+  const dist = Math.max(vert / Math.tan(vf), horiz / Math.tan(hf)) * margin + horiz * 0.35;
+  const dir = new THREE.Vector3(def.id === 'gawang' ? 1.45 : 0.75, 0.5, 1).normalize();
+  controls.target.set(frameCenter.x, frame.min.y - box.min.y + frameSize.y * 0.42, frameCenter.z);
   camera.position.copy(controls.target).addScaledVector(dir, dist);
   camera.near = r / 100; camera.far = r * 30; camera.updateProjectionMatrix();
   controls.update();
@@ -101,8 +113,9 @@ async function loadAsset(id) {
   let meshes = 0; const mats = new Set();
   pivot.traverse((o) => { if (o.isMesh || o.isLine) { meshes++; [].concat(o.material).forEach((m) => mats.add(m)); } });
   const fmt = (v) => v.toLocaleString('id-ID', { maximumFractionDigits: 2 });
+  const srcLabel = def.source || ('models/' + def.file);
   info.innerHTML = `<b>${def.label}</b><br>
-    <span class="k">Kategori</span> ${def.group} &nbsp;·&nbsp; <span class="k">File</span> models/${def.file}<br>
+    <span class="k">Kategori</span> ${def.group} &nbsp;·&nbsp; <span class="k">Sumber</span> ${srcLabel}<br>
     <span class="k">Ukuran</span> ${fmt(size.x)} × ${fmt(size.y)} × ${fmt(size.z)} m<br>
     <span class="k">Mesh</span> ${meshes} &nbsp;·&nbsp; <span class="k">Material</span> ${mats.size} &nbsp;·&nbsp; <span class="k">Segitiga</span> ${fmt(countTriangles(pivot))}`;
   history.replaceState(null, '', `?asset=${def.id}${CAPTURE ? '&capture' : ''}`);
@@ -153,8 +166,15 @@ addEventListener('resize', () => {
 
 loadAsset(state.aset);
 let frames = 0;
-renderer.setAnimationLoop(() => {
-  if (state.autoRotate && pivot) pivot.rotation.y += 0.004;
+let lastLoopTime = 0;
+renderer.setAnimationLoop((time) => {
+  const dt = Math.min(Math.max(0, (time - (lastLoopTime || time)) / 1000), 0.05);
+  lastLoopTime = time;
+  if (dt > 0 && pivot) {
+    pivot.traverse((o) => o.userData?.onUpdate?.(dt));
+  }
+  controls.autoRotate = state.autoRotate && rotateAroundTarget;
+  if (state.autoRotate && pivot && !rotateAroundTarget) pivot.rotation.y += 0.004;
   controls.update();
   renderer.render(scene, camera);
   if (pivot && readyRequest === loadRequest && ++frames === 3) window.__ready = true;

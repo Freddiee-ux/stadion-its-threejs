@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Aset Stadion ITS — 3D Scene Repository</title>
-<meta name="description" content="Hanya aset yang dipakai pada stadion keseluruhan: tribun Blender, lapangan, lintasan, gawang, dugout, bola, dan lingkungan.">
+<meta name="description" content="Katalog lengkap aset 3D Stadion ITS: model Blender (tribun, lapangan, lintasan, gawang, dugout, tanah) dan aset prosedural Three.js (pepohonan, podium skor, bendera, bola, awan cumulus).">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
@@ -685,7 +685,7 @@
     <div class="hero-left">
       <div class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>3D SCENE REPOSITORY // ITS SURABAYA</div>
       <h1>Aset Stadion ITS</h1>
-      <p class="hero-sub">Hanya aset yang dipakai pada stadion keseluruhan: tribun Blender, lapangan, lintasan, gawang, dugout, bola, dan lingkungan.</p>
+      <p class="hero-sub">Katalog lengkap komponen Stadion ITS: model Blender (tribun, lapangan, lintasan, gawang, dugout, tanah) serta aset prosedural Three.js (pepohonan hijau, podium skor, bendera, bola, dan awan cumulus).</p>
     </div>
     <div class="hero-actions">
       <a class="btn-primary" href="./stadium.html">Jelajahi Stadion ↗</a>
@@ -776,9 +776,51 @@
     },
     'tanah': {
       title: 'Tanah & Rumput Sekitar',
+      format: 'GLB',
+      spec: '183 × 125 M · Ground Plane',
+      desc: 'Bidang dasar kawasan stadion dengan pengulangan tekstur rumput dan tanah.'
+    },
+    'tempat-sampah': {
+      title: 'Tempat Sampah Tribun',
       format: 'THREE.JS',
-      spec: '280 × 280 M · Ground Plane',
-      desc: 'Bidang dasar kawasan stadion seluas 280 × 280 meter dengan pengulangan tekstur.'
+      spec: 'Ø 0.48 × 0.84 M · 2 Unit',
+      desc: 'Sepasang tempat sampah silinder kuning dan merah berpenutup gelap di sudut dan tangga depan tribun.'
+    },
+    'bendera-sudut': {
+      title: 'Bendera Sudut Lapangan',
+      format: 'THREE.JS',
+      spec: 'H 1.75 M · Segitiga Kuning',
+      desc: 'Empat tiang bendera sudut lapangan dengan kain segitiga kuning.'
+    },
+    'gawang-mini': {
+      title: 'Gawang Latihan Portabel',
+      format: 'THREE.JS',
+      spec: '3.60 × 1.65 M · 2 Unit',
+      desc: 'Sepasang gawang latihan kecil berangka putih dengan jaring transparan bertekstur kanvas.'
+    },
+    'bola-sepak': {
+      title: 'Bola Sepak Interaktif',
+      format: 'THREE.JS',
+      spec: 'Ø 0.23 M · Dribble & Kick (F)',
+      desc: 'Bola sepak bertekstur segilima hitam-putih di titik tengah lapangan yang dapat digiring dan ditendang.'
+    },
+    'pohon-hutan': {
+      title: 'Pepohonan Sekitar Stadion',
+      format: 'THREE.JS',
+      spec: 'InstancedMesh · ~160 Pohon & Semak',
+      desc: 'Sampel pohon Trembesi berdaun lebar, cemara tinggi tiga tingkat, dan semak tepi lintasan.'
+    },
+    'awan-cumulus': {
+      title: 'Awan Cumulus 3D',
+      format: 'THREE.JS',
+      spec: 'Instanced Billboard · GLSL Shader',
+      desc: 'Gugusan awan cumulus 3D tersusun dari billboard puff berlapis dengan gradasi cahaya atas-bawah.'
+    },
+    'podium-skor': {
+      title: 'Podium Papan Skor & Bendera RI',
+      format: 'THREE.JS',
+      spec: '7.2 × 9.5 M · GLSL Flag',
+      desc: 'Podium beton putih bertangga di sisi seberang lapangan dengan rangka papan skor dan bendera Merah Putih berkibar.'
     }
   };
 
@@ -829,7 +871,7 @@
               return `
                 <article class="card" tabindex="0" role="button" aria-label="Inspeksi ${m.title}" data-id="${a.id}">
                   <div class="card-viewport">
-                    <img src="./thumbs/${a.id}.jpg?v=jelajah-20261209" alt="${m.title}" loading="lazy">
+                    <img src="./thumbs/${a.id}.jpg?v=preview-20261212" alt="${m.title}" loading="lazy">
                     <div class="card-vignette"></div>
                     <span class="cat-badge">${a.group}</span>
                     <span class="format-badge">${m.format}</span>
@@ -856,7 +898,7 @@
     const m = META[a.id] || { title: a.label, format: 'GLB', spec: a.group, desc: a.label };
     document.getElementById('drawer-eyebrow').textContent = `CAD INSPECTOR // ${a.id.toUpperCase()}`;
     const img = document.getElementById('drawer-img');
-    img.src = `./thumbs/${a.id}.jpg?v=jelajah-20261209`;
+    img.src = `./thumbs/${a.id}.jpg?v=preview-20261212`;
     img.alt = m.title;
     document.getElementById('drawer-title').textContent = m.title;
     document.getElementById('drawer-desc').textContent = m.desc;
@@ -864,9 +906,18 @@
     document.getElementById('spec-dim').textContent = m.spec;
     document.getElementById('spec-place').textContent = `${a.instances} instance di scene`;
     document.getElementById('spec-format').textContent = `${m.format} · Three.js`;
-    document.getElementById('spec-file').textContent = `models/${a.file}`;
+    document.getElementById('spec-file').textContent = a.source || `models/${a.file}`;
     document.getElementById('drawer-inspect').href = `./viewer.html?asset=${a.id}`;
-    document.getElementById('drawer-download').href = `./models/${a.id}.glb?v=jelajah-20261209`;
+    const dl = document.getElementById('drawer-download');
+    if (a.inStadiumGlb) {
+      dl.href = `./models/${a.id}.glb?v=jelajah-20261209`;
+      dl.setAttribute('download', '');
+      dl.textContent = '⬇ Unduh Model (.GLB)';
+    } else {
+      dl.href = `./viewer.html?asset=${a.id}`;
+      dl.removeAttribute('download');
+      dl.textContent = '↗ Ekspor .GLB di 3D Viewer';
+    }
 
     drawer.classList.add('open');
     drawer.setAttribute('aria-hidden', 'false');
