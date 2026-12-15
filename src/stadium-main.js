@@ -120,10 +120,19 @@ async function initialize() {
       collider.add(proxy);
     }
   });
+  environment.group.updateMatrixWorld(true);
+  environment.group.traverse(obj => {
+    if (!obj.isMesh || !obj.userData?.walkCollider) return;
+    const proxy = new T.Mesh(obj.geometry, obj.material);
+    proxy.matrixAutoUpdate = false;
+    proxy.matrix.copy(obj.matrixWorld);
+    collider.add(proxy);
+  });
   if (!collider.children.length) throw new Error('Geometri tabrakan belum tersedia pada model ini.');
   const world = new Octree().fromGraphNode(collider);
   const site = new T.Box3().setFromObject(model);
-  const area = mapFeatures.ground || site;
+  const area = (mapFeatures.ground || site).clone();
+  area.min.z = Math.min(area.min.z, -30.5);
   const siteCenter = site.getCenter(new T.Vector3());
   const sphere = site.getBoundingSphere(new T.Sphere());
   const walkCamera = new T.PerspectiveCamera(64, 1, 0.05, 1200);

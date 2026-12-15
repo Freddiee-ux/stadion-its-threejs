@@ -82,7 +82,10 @@ export function addTrees({ THREE, group, trackGeo, trackMat, makeCanvasTex, mulb
 
   function isClearOfStadium(x, z, minClearance = 7.0) {
     // Hindari area tribun & plaza depan/belakang
-    if (x > -26.0 && x < 26.0 && z > -24 && z < 21.0) return false;
+    if (x > -33.5 && x < 33.5 && z > -33.0 && z < 21.0) return false;
+    // Hindari jalur pagar jaring sayap utara
+    if (Math.abs(z + 8.4) < 2.2 && x > -43.0 && x < 39.5) return false;
+    if ((Math.abs(x + 40.8) < 2.2 || Math.abs(x - 37.2) < 2.2) && z > -10.5 && z < 14.5) return false;
     // Hindari celah di depan podium papan skor seberang
     if (x > -7.5 && x < 4.0 && z > 98 && z < 111) return false;
     // Pastikan di luar lintasan kapsul sebenarnya + margin aman untuk kanopi

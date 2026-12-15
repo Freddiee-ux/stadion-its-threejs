@@ -3,6 +3,8 @@ import { addTerrain } from './environment/terrain.js';
 import { addTrees } from './environment/trees.js';
 import { addScoreboard } from './environment/scoreboard.js';
 import { addPaving } from './environment/paving.js';
+import { addRearGates } from './environment/rear-gates.js';
+import { addPerimeterFence } from './environment/perimeter-fence.js';
 import { addTrainingGoals } from './environment/training-goals.js';
 import { addBins } from './environment/bins.js';
 import { addBall } from './environment/ball.js';
@@ -18,6 +20,8 @@ export function createEnvironment({ THREE, scene, model }) {
   addTrees(context);
   addScoreboard(context);
   addPaving(context);
+  addRearGates(context);
+  addPerimeterFence(context);
   addTrainingGoals(context);
   addBins(context);
   addBall(context);
