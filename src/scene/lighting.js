@@ -9,6 +9,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
  * - 4 SpotLight lampu sorot atap tribun + 3 PointLight lobi/bawah atap
  * - Penyesuaian material PBR (kaca, logam, keramik lobi, dugout, gawang)
  */
+
 export function createLightingSystem({ THREE, renderer, scene, model }) {
   const state = {
     time: 15.5,
@@ -159,99 +160,186 @@ export function createLightingSystem({ THREE, renderer, scene, model }) {
   moonGroup.add(moonDisc, moonGlow);
   scene.add(moonGroup);
 
-  // Animated procedural GLSL cloud dome
-  const cloudGeo = new THREE.SphereGeometry(360, 64, 32, 0, Math.PI * 2, 0, Math.PI * 0.52);
+  // 3D Billboard Cumulus Cloud Clusters (InstancedMesh + GLSL Billboard Shader)
+  function createCloudPuffTexture() {
+    const c = document.createElement('canvas');
+    c.width = 256;
+    c.height = 256;
+    const g = c.getContext('2d');
+    g.clearRect(0, 0, 256, 256);
+
+    // Susun ~14 gumpalan radial menjadi siluet awan cumulus yang tegas & lembut di tepinya
+    const lobes = [
+      [128, 134, 62, 0.92],
+      [96, 138, 50, 0.85],
+      [162, 138, 50, 0.85],
+      [112, 102, 46, 0.88],
+      [146, 104, 44, 0.86],
+      [128, 86, 40, 0.84],
+      [76, 152, 38, 0.72],
+      [180, 152, 38, 0.72],
+      [98, 160, 42, 0.76],
+      [158, 160, 42, 0.76],
+      [128, 158, 46, 0.80],
+      [88, 118, 34, 0.70],
+      [168, 118, 34, 0.70],
+      [128, 118, 52, 0.65]
+    ];
+    for (const [cx, cy, r, alpha] of lobes) {
+      const grad = g.createRadialGradient(cx, cy - r * 0.12, r * 0.12, cx, cy, r);
+      grad.addColorStop(0, `rgba(255, 255, 255, ${alpha})`);
+      grad.addColorStop(0.55, `rgba(255, 255, 255, ${alpha * 0.58})`);
+      grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+      g.fillStyle = grad;
+      g.beginPath();
+      g.arc(cx, cy, r, 0, Math.PI * 2);
+      g.fill();
+    }
+
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+  }
+
+  function cloudRng(seed) {
+    let a = seed >>> 0;
+    return () => {
+      a |= 0;
+      a = (a + 0x6d2b79f5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  const puffRand = cloudRng(7741);
+  const puffCenters = [];
+  const puffScales = [];
+  const puffMetas = [];
+
+  // 26 gugusan awan cumulus 3D di ketinggian 88..142 m
+  const clusterCount = 26;
+  for (let c = 0; c < clusterCount; c++) {
+    const cx = -320 + (c / clusterCount) * 640 + (puffRand() - 0.5) * 35;
+    const cz = -240 + puffRand() * 600;
+    const cy = 92 + puffRand() * 44;
+    const clusterScale = 0.85 + puffRand() * 0.65;
+    const speedFactor = 0.75 + puffRand() * 0.5;
+    const puffsInCluster = 9 + Math.floor(puffRand() * 5);
+
+    for (let p = 0; p < puffsInCluster; p++) {
+      const isBase = p < Math.ceil(puffsInCluster * 0.45);
+      const spreadX = (puffRand() - 0.5) * 38 * clusterScale;
+      const spreadZ = (puffRand() - 0.5) * 20 * clusterScale;
+      const heightNorm = isBase ? puffRand() * 0.35 : 0.42 + puffRand() * 0.58;
+      const spreadY = heightNorm * 14 * clusterScale;
+
+      const w = (isBase ? 26 + puffRand() * 20 : 20 + puffRand() * 18) * clusterScale;
+      const h = (isBase ? 16 + puffRand() * 10 : 18 + puffRand() * 15) * clusterScale;
+
+      puffCenters.push(cx + spreadX, cy + spreadY, cz + spreadZ);
+      puffScales.push(w, h);
+      puffMetas.push(heightNorm, (puffRand() - 0.5) * 0.55, speedFactor);
+    }
+  }
+
+  const baseQuad = new THREE.PlaneGeometry(1, 1);
+  const cloudGeo = new THREE.InstancedBufferGeometry();
+  cloudGeo.index = baseQuad.index;
+  cloudGeo.attributes.position = baseQuad.attributes.position;
+  cloudGeo.attributes.uv = baseQuad.attributes.uv;
+  cloudGeo.instanceCount = puffScales.length / 2;
+  cloudGeo.setAttribute('aCenter', new THREE.InstancedBufferAttribute(new Float32Array(puffCenters), 3));
+  cloudGeo.setAttribute('aScale', new THREE.InstancedBufferAttribute(new Float32Array(puffScales), 2));
+  cloudGeo.setAttribute('aMeta', new THREE.InstancedBufferAttribute(new Float32Array(puffMetas), 3));
+  baseQuad.dispose();
+
+  const cloudPuffTex = createCloudPuffTexture();
   const cloudUniforms = {
     uTime: { value: 0 },
+    uMap: { value: cloudPuffTex },
     uSunDir: { value: new THREE.Vector3(0, 1, 0) },
     uCloudColor: { value: new THREE.Color(0xffffff) },
     uShadowColor: { value: new THREE.Color(0x9fb5cc) },
     uSunTint: { value: new THREE.Color(0xffe6bd) },
-    uOpacity: { value: 0.84 }
+    uOpacity: { value: 0.9 }
   };
+
   const cloudMat = new THREE.ShaderMaterial({
     uniforms: cloudUniforms,
-    side: THREE.BackSide,
     transparent: true,
     depthWrite: false,
+    depthTest: true,
     fog: false,
     vertexShader: /* glsl */ `
+      attribute vec3 aCenter;
+      attribute vec2 aScale;
+      attribute vec3 aMeta;
+
+      uniform float uTime;
+
+      varying vec2 vUv;
+      varying float vHeight;
       varying vec3 vWorldDir;
+      varying float vEdgeFade;
+
       void main() {
-        vec4 worldPos = modelMatrix * vec4(position, 1.0);
-        vWorldDir = normalize(position);
-        gl_Position = projectionMatrix * viewMatrix * worldPos;
+        vUv = uv;
+        vHeight = clamp(aMeta.x * 0.65 + uv.y * 0.35, 0.0, 1.0);
+
+        float worldX = mod(aCenter.x + uTime * 1.4 * aMeta.z + 360.0, 720.0) - 360.0;
+        vec3 center = vec3(worldX, aCenter.y, aCenter.z);
+        vEdgeFade = smoothstep(355.0, 285.0, abs(worldX));
+
+        float c = cos(aMeta.y);
+        float s = sin(aMeta.y);
+        vec2 local = position.xy * aScale;
+        vec2 rot = vec2(local.x * c - local.y * s, local.x * s + local.y * c);
+
+        vec3 camRight = vec3(viewMatrix[0][0], viewMatrix[1][0], viewMatrix[2][0]);
+        vec3 camUp = vec3(viewMatrix[0][1], viewMatrix[1][1], viewMatrix[2][1]);
+        vec3 worldPos = center + camRight * rot.x + camUp * rot.y;
+
+        vWorldDir = normalize(worldPos - cameraPosition);
+        gl_Position = projectionMatrix * viewMatrix * vec4(worldPos, 1.0);
       }
     `,
     fragmentShader: /* glsl */ `
-      uniform float uTime;
+      uniform sampler2D uMap;
       uniform vec3 uSunDir;
       uniform vec3 uCloudColor;
       uniform vec3 uShadowColor;
       uniform vec3 uSunTint;
       uniform float uOpacity;
+
+      varying vec2 vUv;
+      varying float vHeight;
       varying vec3 vWorldDir;
-
-      float hash21(vec2 p) {
-        p = fract(p * vec2(123.34, 456.21));
-        p += dot(p, p + 45.32);
-        return fract(p.x * p.y);
-      }
-
-      float noise(vec2 p) {
-        vec2 i = floor(p);
-        vec2 f = fract(p);
-        vec2 u = f * f * (3.0 - 2.0 * f);
-        float a = hash21(i);
-        float b = hash21(i + vec2(1.0, 0.0));
-        float c = hash21(i + vec2(0.0, 1.0));
-        float d = hash21(i + vec2(1.0, 1.0));
-        return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
-      }
-
-      float fbm(vec2 p) {
-        float v = 0.0;
-        float amp = 0.5;
-        mat2 rot = mat2(0.80, -0.60, 0.60, 0.80);
-        for (int i = 0; i < 4; i++) {
-          v += amp * noise(p);
-          p = rot * p * 2.04 + vec2(17.1, 31.7);
-          amp *= 0.5;
-        }
-        return v;
-      }
+      varying float vEdgeFade;
 
       void main() {
-        vec3 dir = normalize(vWorldDir);
-        if (dir.y < 0.02) discard;
+        vec4 tex = texture2D(uMap, vUv);
+        float alpha = tex.a * uOpacity * vEdgeFade;
+        if (alpha < 0.01) discard;
 
-        vec2 uv = dir.xz / (dir.y + 0.16);
-        vec2 drift = vec2(uTime, uTime * 0.42);
-        float n1 = fbm(uv * 1.15 + drift);
-        float n2 = fbm(uv * 2.35 - drift * 0.6 + vec2(4.2, 8.9));
-        float density = mix(n1, n2, 0.35);
-
-        float alpha = smoothstep(0.46, 0.78, density);
-        float horizonFade = smoothstep(0.03, 0.22, dir.y);
-        alpha *= horizonFade * uOpacity;
-        if (alpha < 0.005) discard;
-
-        float shade = smoothstep(0.45, 0.82, density);
+        float shade = smoothstep(0.15, 0.85, vHeight);
         vec3 col = mix(uShadowColor, uCloudColor, shade);
 
-        float sunAlign = pow(max(dot(dir, normalize(uSunDir)), 0.0), 6.0);
-        col += uSunTint * sunAlign * 0.38;
+        float sunAlign = pow(max(dot(normalize(vWorldDir), normalize(uSunDir)), 0.0), 5.0);
+        col += uSunTint * sunAlign * 0.32;
 
         gl_FragColor = vec4(col, alpha);
       }
     `
   });
-  const cloudDome = new THREE.Mesh(cloudGeo, cloudMat);
-  cloudDome.renderOrder = 1;
+
+  const cloudMesh = new THREE.Mesh(cloudGeo, cloudMat);
+  cloudMesh.frustumCulled = false;
+  cloudMesh.renderOrder = 1;
   sky.renderOrder = -2;
   sunGroup.renderOrder = 0;
   moonGroup.renderOrder = 0;
-  scene.add(cloudDome);
+  scene.add(cloudMesh);
 
   const starCount = 450;
   const starPositions = new Float32Array(starCount * 3);
@@ -465,11 +553,11 @@ export function createLightingSystem({ THREE, renderer, scene, model }) {
     moonDiscMat.opacity = moonVis * 0.96;
     moonGlowMat.opacity = moonVis * 0.48;
 
-    // Procedural GLSL Clouds
+    // Procedural 3D Billboard Cumulus Clouds
     cloudUniforms.uCloudColor.value.copy(cCloudNight).lerp(cCloudDay, dayFactor).lerp(cCloudSunset, sunsetFactor * 0.85);
     cloudUniforms.uShadowColor.value.copy(cCloudShadowNight).lerp(cCloudShadowDay, dayFactor).lerp(cCloudShadowSunset, sunsetFactor * 0.75);
     cloudUniforms.uSunTint.value.copy(cSunDiscDay).lerp(cSunsetSun, sunsetFactor).multiplyScalar(0.35 + 0.65 * dayFactor);
-    cloudUniforms.uOpacity.value = THREE.MathUtils.lerp(0.34, 0.84, dayFactor);
+    cloudUniforms.uOpacity.value = THREE.MathUtils.lerp(0.42, 0.90, dayFactor);
 
     // Stars
     starMat.opacity = nightFactor * 0.88;
@@ -558,7 +646,7 @@ export function createLightingSystem({ THREE, renderer, scene, model }) {
 
   function update(dt) {
     if (dt <= 0) return state.time;
-    cloudUniforms.uTime.value += dt * 0.015;
+    cloudUniforms.uTime.value += dt;
     if (!state.autoCycle) return state.time;
     state.time = (state.time + dt * 0.45) % 24;
     apply();
@@ -583,6 +671,7 @@ export function createLightingSystem({ THREE, renderer, scene, model }) {
     moonTex.dispose();
     moonGlowTex.dispose();
     moonGlowMat.dispose();
+    cloudPuffTex.dispose();
     cloudGeo.dispose();
     cloudMat.dispose();
   }
