@@ -14,48 +14,45 @@ export function createInteractionSystem({ THREE, model, environment, showNotice 
   ]);
 
   const doors = [];
-  const tempBox = new THREE.Box3();
   const tempVec = new THREE.Vector3();
 
-  // Bangun hierarki pivot engsel (parent -> pivot Group -> door mesh)
+  // Bangun hierarki pivot engsel (parent -> pivot Group -> door mesh/group)
   const doorNodes = [];
   model.traverse((obj) => {
-    if (doorSpecs.has(obj.name)) doorNodes.push(obj);
+    const normalizedName = obj.name.replace(/_/g, ' ');
+    if (doorSpecs.has(normalizedName)) {
+      doorNodes.push({ door: obj, spec: doorSpecs.get(normalizedName), name: normalizedName });
+    }
   });
 
-  for (const door of doorNodes) {
+  for (const { door, spec, name } of doorNodes) {
     const parent = door.parent;
     if (!parent) continue;
-    const spec = doorSpecs.get(door.name);
 
-    door.geometry?.computeBoundingBox?.();
-    if (!door.geometry?.boundingBox) continue;
-    tempBox.copy(door.geometry.boundingBox);
+    const openAngle = Math.abs(door.rotation.y) > 0.1 ? door.rotation.y : spec.openAngle;
+    const startOpen = Math.abs(door.rotation.y) > 0.1;
 
-    const hingeLocalX = spec.side === 'min' ? tempBox.min.x : tempBox.max.x;
     const pivot = new THREE.Group();
-    pivot.name = `Engsel_${door.name}`;
-    pivot.position.set(
-      door.position.x + hingeLocalX * door.scale.x,
-      door.position.y,
-      door.position.z
-    );
+    pivot.name = `Engsel_${name}`;
+    pivot.position.copy(door.position);
+    pivot.rotation.y = startOpen ? openAngle : 0;
     parent.add(pivot);
 
-    // Reparent daun pintu ke dalam pivot sambil mempertahankan posisi dunia awalnya
-    door.position.set(-hingeLocalX * door.scale.x, 0, 0);
+    // Reparent daun pintu (Mesh atau Group multi-material) ke dalam pivot engsel
+    door.position.set(0, 0, 0);
+    door.rotation.set(0, 0, 0);
     pivot.add(door);
     pivot.updateMatrixWorld(true);
 
     const worldPos = new THREE.Vector3();
-    door.getWorldPosition(worldPos);
+    pivot.getWorldPosition(worldPos);
     doors.push({
       label: spec.label,
       pivot,
-      open: false,
-      angle: 0,
-      targetAngle: 0,
-      openAngle: spec.openAngle,
+      open: startOpen,
+      angle: startOpen ? openAngle : 0,
+      targetAngle: startOpen ? openAngle : 0,
+      openAngle,
       worldPos
     });
   }
